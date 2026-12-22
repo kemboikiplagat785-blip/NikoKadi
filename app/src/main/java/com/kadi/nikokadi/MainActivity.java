@@ -2,6 +2,7 @@ package com.kadi.nikokadi;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -11,6 +12,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -85,6 +89,7 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
         setContentView(root);
+        fitOrientation();
 
         try {
             server = new KadiServer(getAssets());
@@ -97,6 +102,7 @@ public class MainActivity extends Activity {
             return;
         }
         web.loadUrl("http://127.0.0.1:" + port + "/");
+        fitOrientation();
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -109,6 +115,34 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
         moveTaskToBack(true);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        fitOrientation();
+    }
+
+    /** Landscape is full screen: no address bar and no system bars (swipe from an edge to see them). */
+    @SuppressWarnings("deprecation")
+    private void fitOrientation() {
+        boolean land = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        bar.setVisibility(land && server != null ? View.GONE : View.VISIBLE);
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController w = getWindow().getInsetsController();
+            if (w == null) return;
+            if (land) {
+                w.hide(WindowInsets.Type.systemBars());
+                w.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            } else {
+                w.show(WindowInsets.Type.systemBars());
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(land
+                    ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    : 0);
+        }
     }
 
     @Override

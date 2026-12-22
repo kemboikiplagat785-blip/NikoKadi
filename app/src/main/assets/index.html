@@ -179,6 +179,22 @@ input[type=text]:focus{outline:none;border-color:var(--gold);background:#ffffff1
 .suits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.suits button{background:var(--ivory);color:var(--ink);border:2px solid transparent;padding:10px 2px;font-size:13px}.suits button:hover{border-color:var(--gold)}.suits .r{color:var(--red)}.suits svg{width:38px;margin:0 auto 4px}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:700 18px/1.3 var(--serif);color:var(--gold2)}dd{margin:0;color:#dde3dc}
 #rules p{margin:0;color:#dde3dc}
+/* landscape phones: the table on the left at full height, everything else in a column on the right */
+@media (orientation:landscape) and (max-height:560px){
+  #game{min-height:0;grid-template-columns:minmax(0,1.45fr) minmax(250px,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"mid top" "mid jina" "mid hand" "mid acts"}
+  .top{grid-area:top;padding:6px 10px 0}.top h1{font-size:18px}.top button{min-height:34px;padding:2px 10px;font-size:13px}.top .ic{width:36px}
+  #mid{grid-area:mid;min-height:0;margin:4px 0 4px 6px;--w:clamp(42px,15vh,84px)}
+  .tbl{inset:12px 4px 18px;border-width:12px}
+  .pl{width:66px;font-size:11px;transform:translate(-50%,-22px)}.av{width:clamp(30px,10vh,46px)}
+  .pl em{width:18px;height:26px;font-size:11px;line-height:24px;right:-15px}
+  #me{top:calc(100% - 34px)}
+  .ctr{gap:5px}#info{min-height:28px;padding:2px 10px}
+  #jina{grid-area:jina;align-self:start;min-height:0;padding:6px 10px;margin:6px 10px 0;font-size:14px}#jina small{font-size:12px}
+  #hand{grid-area:hand;--w:clamp(44px,17vh,76px);padding:20px 8px 2px}
+  .acts{grid-area:acts;padding:6px 10px 8px;gap:6px}.acts>*{min-height:40px;font-size:14px}
+  .hero{padding:14px 16px 4px}.hero h1{font-size:40px;margin:2px 0}.hero .sub{margin-bottom:10px}#fan{--w:62px}
+  .sheet{place-items:start center}
+}
 .card .pv{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);min-width:20px;padding:0 5px;border-radius:99px;background:#15120de0;color:var(--gold2);font:700 10px/15px system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 1px #c9a45c80;pointer-events:none}
 .pl .pts{display:block;font-size:10px;font-weight:700;color:var(--gold)}
 #over>div{max-height:calc(100vh - 32px);overflow:auto}
@@ -826,11 +842,12 @@ function say2(p,mine,cur){
   $('pick').disabled=!mine;$('pick').textContent='Pick '+(S.pen||'a card');
   $('say').disabled=!p||S.phase!=='play';$('say').setAttribute('aria-pressed',!!p?.said);
 }
+const LAND=()=>matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
 const RO='4567 9T8Q23*AKJ';
 function hand(p,mine){
   if(!p){$('hand').innerHTML=handWas='';return}
   const h=[...p.h].sort((a,b)=>RO.indexOf(a[0])-RO.indexOf(b[0])||SUITS.indexOf(a[1])-SUITS.indexOf(b[1]));
-  const W=Math.min($('hand').clientWidth-24,960),w=Math.min(80,Math.max(56,innerWidth*.165)),fit=Math.max(1,Math.floor((W-w)/30)+1),rows=Math.ceil(h.length/fit)||1,per=Math.ceil(h.length/rows);
+  const W=Math.min($('hand').clientWidth-24,960),w=LAND()?Math.min(76,Math.max(44,innerHeight*.17)):Math.min(80,Math.max(56,innerWidth*.165)),fit=Math.max(1,Math.floor((W-w)/30)+1),rows=Math.ceil(h.length/fit)||1,per=Math.ceil(h.length/rows);
   // redraw only on a real change, so a tap is never lost to a rebuild
   const html=Array.from({length:rows},(_,r)=>{const cs=h.slice(r*per,r*per+per),gap=cs.length>1?Math.min(6,(W-w)/(cs.length-1)-w):0;
     return '<div class="r1">'+cs.map((c,i)=>{const on=sel.includes(c),ok=!mine||on||(sel.length?!!arrange(S,[...sel,c]):fits(S,c));
