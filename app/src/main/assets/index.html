@@ -179,6 +179,25 @@ input[type=text]:focus{outline:none;border-color:var(--gold);background:#ffffff1
 .suits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.suits button{background:var(--ivory);color:var(--ink);border:2px solid transparent;padding:10px 2px;font-size:13px}.suits button:hover{border-color:var(--gold)}.suits .r{color:var(--red)}.suits svg{width:38px;margin:0 auto 4px}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:700 18px/1.3 var(--serif);color:var(--gold2)}dd{margin:0;color:#dfe5ef}
 #rules p{margin:0;color:#dfe5ef}
+.card .pv{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);min-width:20px;padding:0 5px;border-radius:99px;background:#0b1422e0;color:var(--gold2);font:700 10px/15px system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 1px #e6b84f80;pointer-events:none}
+.pl .pts{display:block;font-size:10px;font-weight:700;color:var(--gold)}
+#over>div{max-height:calc(100vh - 32px);overflow:auto}
+.count{display:grid;gap:10px}
+.crow{display:grid;grid-template-columns:72px 1fr 44px;align-items:center;gap:8px;background:#ffffff0a;border:1px solid #ffffff14;border-radius:12px;padding:8px}
+.crow .who{display:grid;justify-items:center;font-size:12px;text-align:center;line-height:1.2}.crow .who svg{width:36px;border-radius:50%;background:#0b1f38;margin-bottom:2px}
+.crow .who b{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.minis{display:flex;flex-wrap:wrap;gap:4px 0;padding-left:8px}.minis em{color:var(--muted);font-size:13px}
+.mini{position:relative;width:34px;aspect-ratio:2/3;margin-left:-8px;border-radius:4px;overflow:hidden;background:#fff;box-shadow:-2px 2px 5px #0009;animation:deal .35s both}
+.mini img{width:100%;height:100%;object-fit:cover;display:block}
+.mini i{position:absolute;left:0;right:0;bottom:0;background:#0b1422e6;color:var(--gold2);font:700 10px/14px system-ui,sans-serif;font-style:normal;text-align:center}
+@keyframes deal{from{opacity:0;transform:translateY(-14px) rotate(-12deg) scale(1.3)}}
+.csub{font:700 22px/1 var(--serif);color:var(--gold2);text-align:right}
+.ctotal{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:10px;border-radius:14px;background:linear-gradient(#f4d37c,#d6a136);color:var(--ink);font-weight:700;animation:deal .4s both}
+.ctotal b{font:700 40px/1 var(--serif)}
+.tot{width:100%;border-collapse:collapse;font-size:14px}.tot th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:right;padding:4px 6px;font-weight:600}
+.tot th:first-child,.tot td:first-child{text-align:left}.tot td{padding:6px;text-align:right;border-top:1px solid #ffffff14}.tot tr.w td{color:var(--gold2);font-weight:700}
+.crown{color:var(--gold);margin-right:6px}
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vals span{background:#ffffff0d;border:1px solid #ffffff14;border-radius:10px;padding:6px;text-align:center;font-size:13px}.vals b{display:block;font:700 18px/1.2 var(--serif);color:var(--gold2)}
 </style>
 <main id="game" hidden>
   <div class="top"><h1 id="gt">Niko Kadi</h1><button class="dim ic" id="snd" aria-label="Sound" aria-pressed="true"></button><button class="dim" id="how2">Rules</button><button class="dim" id="quit">Leave</button></div>
@@ -205,6 +224,9 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:70
   <h3>Winning</h3>
   <p>Say “Niko Kadi!” before the turn you win on. Tap it before your last-but-one play, or while others are playing. Then finish with one answer card, several answer cards of one number, or questions with their answer.</p>
   <p>Finish without saying it and you pick 2. End on any other card and you pick 1.</p>
+  <h3>Points</h3>
+  <p>When someone wins, the cards left in everyone else's hands are counted and the winner scores the total. Points add up over the games you play together.</p>
+  <div class="vals"><span><b>4 – 10</b>face value</span><span><b>10</b>J, Q, K</span><span><b>15</b>A</span><span><b>20</b>2</span><span><b>30</b>3</span><span><b>50</b>Joker</span></div>
   <h3>Turn clock</h3>
   <p>You have 30 seconds for each turn. If the time runs out, you pick 1 card as a penalty, plus any penalty you already owed, and your turn passes.</p>
   <button class="go" id="rx">Got it</button></div></div>
@@ -212,6 +234,9 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:70
 <script>
 /*ENGINE: pure rules, no page code*/
 const SUITS='HSDC',ANS='45679T',PEN={2:2,3:3,'*':5};
+// points left in a hand when someone wins
+const PTS=c=>c[0]==='*'?50:c[0]==='3'?30:c[0]==='2'?20:c[0]==='A'?15:'TJQK'.includes(c[0])?10:+c[0];
+const handPts=h=>h.reduce((t,c)=>t+PTS(c),0);
 const DECK=[...'A23456789TJQK'].flatMap(r=>[...SUITS].map(s=>r+s)).concat('*R','*B');
 const isQ=c=>c[0]==='8'||c[0]==='Q',isAns=c=>ANS.includes(c[0]),isPen=c=>c[0] in PEN;
 const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -294,7 +319,7 @@ function apply(G,seat,a){
   p.h=p.h.filter(c=>!seq.includes(c));G.pile.push(...seq);G.suit=null;G.lastN=n;
   let m=p.n+' played '+(n===1?cname(last):n+' cards')+'.',steps=1;
   if(!p.h.length&&isAns(last)){
-    if(p.ok){G.phase='over';G.win=seat;p.w=(p.w||0)+1;G.msg=p.n+' wins!';G.ver++;return true}
+    if(p.ok){const r=G.players.reduce((t,q)=>t+handPts(q.h),0);G.phase='over';G.win=seat;G.round=r;p.w=(p.w||0)+1;p.pts=(p.pts||0)+r;G.msg=p.n+' wins and scores '+r+(r===1?' point.':' points.');G.ver++;return true}
     take(G,p,2);m=p.n+' forgot to say Niko Kadi and picked 2.';
   }else if(isQ(last)){take(G,p,1);m=p.n+' had no answer and picked 1.'}
   else if(isPen(last)){G.pen=had+seq.reduce((t,c)=>t+PEN[c[0]],0)}
@@ -360,7 +385,7 @@ const IMG=c=>c[0]==='*'?(c[1]==='R'?'JK1':'JK2'):(c[0]==='T'?'10':c[0])+c[1];
 function card(c,cls='',btn){
   if(!DECK.includes(c))return'';
   const el=btn?'button':'div';
-  return `<${el} ${btn||''} class="card ${cls}" aria-label="${cname(c)}"><img src="cards/${IMG(c)}.png" alt="" draggable="false"></${el}>`;
+  return `<${el} ${btn||''} class="card ${cls}" aria-label="${cname(c)}, ${PTS(c)} points"><img src="cards/${IMG(c)}.png" alt="" draggable="false">${btn?`<i class="pv">${PTS(c)}</i>`:''}</${el}>`;
 }
 const fan=['8S','QH','*R','KC','5H'];
 $('fan').innerHTML=fan.map(c=>card(c)).join('');
@@ -663,7 +688,7 @@ function hosting(ps){
 function deal(){
   const old=S.players,hum=T?people(T.peers()).sort((a,b)=>(old.findIndex(q=>q.p===a.p)+1||99)-(old.findIndex(q=>q.p===b.p)+1||99)).slice(0,6):null;
   const nb=T?Math.min(S.bots||0,6-hum.length):0;
-  const ps=(T?[...hum,...botSeats(nb,hum.map(x=>x.n))]:old.map(({n,b})=>b?{n,b}:{n})).map(x=>({...x,w:old.find(q=>x.p?q.p===x.p:q.n===x.n&&!q.p)?.w||0}));
+  const ps=(T?[...hum,...botSeats(nb,hum.map(x=>x.n))]:old.map(({n,b})=>b?{n,b}:{n})).map(x=>{const o=old.find(q=>x.p?q.p===x.p:q.n===x.n&&!q.p);return{...x,w:o?.w||0,pts:o?.pts||0}});
   if(ps.length<2)return false;
   const keep={term:S.term,bots:S.bots,n:S.n,shout:S.shout};
   S=Object.assign(newGame(ps,S),keep);sel=[];dlv=-1;pub();return true;
@@ -693,9 +718,9 @@ function draw(){
   // seats run clockwise round the rail from your left, in turn order
   const opps=Array.from({length:n},(_,k)=>(Math.max(m,0)+k)%n).filter(i=>i!==m),c=opps.length;
   $('opp').innerHTML=opps.map((i,k)=>{const q=S.players[i],a=Math.PI-.3+(k+1)*(Math.PI+.6)/(c+1),x=50+41*Math.cos(a),y=50+42*Math.sin(a);
-    return `<div class="pl ${i===S.turn?'on':''} ${live(i)?'tm':''}" data-i="${i}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--p:${pf}"><div class="av">${face(i)}<span class="tmr"></span><em aria-label="${q.h.length} cards">${q.h.length}</em></div><strong>${esc(q.n)}</strong><u>${q.told?'Niko Kadi':q.b===2?'Away':''}</u></div>`}).join('');
+    return `<div class="pl ${i===S.turn?'on':''} ${live(i)?'tm':''}" data-i="${i}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--p:${pf}"><div class="av">${face(i)}<span class="tmr"></span><em aria-label="${q.h.length} cards">${q.h.length}</em></div><strong>${esc(q.n)}</strong>${q.pts?`<small class="pts">${q.pts} pts</small>`:''}<u>${q.told?'Niko Kadi':q.b===2?'Away':''}</u></div>`}).join('');
   $('me').hidden=!p;$('me').className=`pl ${mine?'on':''} ${p&&live(m)?'tm':''}`;$('me').style.setProperty('--p',pf);
-  if(p)$('me').innerHTML=`<div class="av">${face(m)}<span class="tmr"></span></div><strong>You</strong><u>${p.told?'Niko Kadi':''}</u>`;
+  if(p)$('me').innerHTML=`<div class="av">${face(m)}<span class="tmr"></span></div><strong>You</strong>${p.pts?`<small class="pts">${p.pts} pts</small>`:''}<u>${p.told?'Niko Kadi':''}</u>`;
   $('deck').innerHTML=`<div class="card back"></div>${S.deck.length} left`;
   const pk=S.pile.length+S.pile.slice(-3).join();
   if(pk!==drawn){drawn=pk;$('pile').innerHTML=S.pile.slice(-3).map(c=>card(c)).join('')+'<span>'+(top1(S)[0]==='*'?'Joker':RN(top1(S)[0])+' of '+SN[top1(S)[1]])+'</span>';
@@ -707,13 +732,29 @@ function draw(){
   if(S.shout&&S.shout.i>shoutI){shoutI=S.shout.i;sfx('shout');$('shout').innerHTML=`<div>Niko Kadi!<small>${esc(S.shout.who)}</small></div>`;setTimeout(()=>$('shout').innerHTML='',1750)}
   const ov=S.phase==='over';
   if(ov){$('ot').textContent=S.win===m?'You win!':S.players[S.win]?.n+' wins';
-    $('os').innerHTML=S.players.map((q,i)=>`<div style="display:flex;align-items:center;gap:10px;margin:4px 0"><span style="width:38px">${face(i)}</span><strong style="flex:1">${esc(q.n)}</strong>${q.h.length} left, ${q.w|0} ${(q.w|0)===1?'win':'wins'}</div>`).join('');
     $('again').disabled=!host;$('again').textContent=host?'Play again':'Waiting for the next deal'}
   // let the last card land before the result shows
   if(!ov){clearTimeout(overT);overT=0;$('over').hidden=true}
-  else if($('over').hidden&&!overT)overT=setTimeout(()=>{overT=0;if(S?.phase==='over')$('over').hidden=false},1300);
+  else if($('over').hidden&&!overT)overT=setTimeout(()=>{overT=0;if(S?.phase==='over'){count();$('over').hidden=false}},1300);
   if(!mine)$('suit').hidden=true;
   animate(before);clock();
+}
+/* the count: each other player's cards are added up, one by one, and the winner takes the lot */
+let countT=[];
+function count(){
+  countT.forEach(clearTimeout);countT=[];
+  const w=S.win,me=seatOf(),rows=S.players.map((q,i)=>({q,i,pts:handPts(q.h)})).filter(r=>r.i!==w),total=rows.reduce((t,r)=>t+r.pts,0);
+  let t=300;
+  const html=rows.map(r=>{const start=t;t+=r.q.h.length*260+350;
+    return `<div class="crow"><span class="who">${face(r.i)}<b>${r.i===me?'You':esc(r.q.n)}</b></span><span class="minis">${r.q.h.map((c,j)=>`<span class="mini" style="animation-delay:${(start+j*260)/1000}s"><img src="cards/${IMG(c)}.png" alt="${cname(c)}"><i>${PTS(c)}</i></span>`).join('')||'<em>no cards</em>'}</span><span class="csub" data-i="${r.i}" data-t="${start}">0</span></div>`}).join('');
+  const tot=S.players.map((q,i)=>({q,i})).sort((a,b)=>(b.q.pts|0)-(a.q.pts|0)||(b.q.w|0)-(a.q.w|0));
+  $('os').innerHTML=`<div class="count">${html}</div>
+    <div class="ctotal" style="animation-delay:${t/1000}s"><span>${w===me?'You score':esc(S.players[w]?.n)+' scores'}</span><b id="ctot">0</b><span>points</span></div>
+    <table class="tot"><thead><tr><th>Player</th><th>Wins</th><th>Points</th></tr></thead><tbody>${tot.map(({q,i},k)=>`<tr class="${i===w?'w':''}"><td>${k===0&&(q.pts|0)>0?'<span class="crown">♛</span>':''}${i===me?'You':esc(q.n)}</td><td>${q.w|0}</td><td>${q.pts|0}</td></tr>`).join('')}</tbody></table>`;
+  // each card ticks its value onto the player's subtotal
+  $('os').querySelectorAll('.csub').forEach(el=>{const t0=+el.dataset.t,cards=S.players[+el.dataset.i]?.h||[];
+    let run=0;cards.forEach((c,j)=>countT.push(setTimeout(()=>{run+=PTS(c);el.textContent=run;sfx('sel')},t0+j*260+150)))});
+  countT.push(setTimeout(()=>{const b=$('ctot');if(!b)return;let v=0;const step=Math.max(1,Math.ceil(total/25));const iv=setInterval(()=>{v=Math.min(total,v+step);b.textContent=v;if(v>=total){clearInterval(iv);sfx('shout')}},40);countT.push(iv)},t+150));
 }
 function say2(p,mine,cur){
   const seq=arrange(S,sel);let hint='';
