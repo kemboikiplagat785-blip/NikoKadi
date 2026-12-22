@@ -122,7 +122,7 @@ input[type=text]:focus{outline:none;border-color:var(--gold);background:#ffffff1
 .top .ic{width:44px;padding:0;display:grid;place-items:center}.ic svg{width:22px;height:22px}
 #snd[aria-pressed=false]{opacity:.6}
 /* the table: felt inside a wooden rail with gold edging */
-#mid{position:relative;margin:4px 10px 0;min-height:300px;--w:clamp(54px,min(19vw,15vh),100px)}
+#mid{position:relative;margin:4px 10px 0;min-height:300px;--w:clamp(58px,min(22vw,16.5vh),120px)}
 .tbl{position:absolute;inset:18px 4px 30px;border-radius:50%;border:15px solid transparent;
  background:var(--lattice) padding-box,radial-gradient(ellipse at 50% 42%,#2a6b4d 0%,#1b5038 45%,#113a28 80%,#0c2c1e 100%) padding-box,linear-gradient(165deg,#6e4528,#3a2414 28%,#5e3a20 52%,#26160b 78%,#4a2e19) border-box;
  box-shadow:0 0 0 1.5px #b8955a,0 0 0 5px #1a0f07,0 24px 40px 6px #000c,inset 0 0 0 2px #c9a45c66,inset 0 12px 50px #000b}
@@ -144,7 +144,7 @@ input[type=text]:focus{outline:none;border-color:var(--gold);background:#ffffff1
 .pl u{display:block;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 #me{left:50%;top:calc(100% - 46px)}#me strong{color:var(--gold2)}
 .ctr{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px}
-.duo{display:flex;align-items:flex-start;gap:clamp(16px,6vw,40px)}
+.duo{display:flex;align-items:flex-start;gap:clamp(14px,5vw,40px)}
 .st{text-align:center;font-size:12px;font-weight:600;color:var(--muted);position:relative;text-shadow:0 1px 2px #000}
 .st .card{margin:0 auto 6px}
 #deck .card{box-shadow:2px 2px 0 #d9d2c0,4px 4px 0 #12261d,5px 5px 0 #d9d2c0,8px 9px 14px #000a}
@@ -202,12 +202,14 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:70
 @media (orientation:landscape) and (max-height:560px){
   #game{min-height:0;grid-template-columns:minmax(0,1.45fr) minmax(250px,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"mid top" "mid jina" "mid hand" "mid acts"}
   .top{grid-area:top;padding:6px 10px 0}.top h1{font-size:18px}.top button{min-height:34px;padding:2px 10px;font-size:13px}.top .ic{width:36px}
-  #mid{grid-area:mid;min-height:0;margin:4px 0 4px 6px;--w:clamp(42px,15vh,84px)}
+  #mid{grid-area:mid;min-height:0;margin:4px 0 4px 6px;--w:clamp(48px,21vh,110px)}
   .tbl{inset:12px 4px 18px;border-width:12px}
   .pl{width:66px;font-size:11px;transform:translate(-50%,-22px)}.av{width:clamp(30px,10vh,46px)}
   .pl em{width:18px;height:26px;font-size:11px;line-height:24px;right:-15px}
-  #me{top:calc(100% - 34px)}
-  .ctr{gap:5px}#info{min-height:28px;padding:2px 10px}
+  #me{top:calc(100% - 46px)}
+  #ptr{width:20px;height:20px;margin:-10px 0 0 -10px}
+  #game{overflow:hidden}
+  .ctr{gap:5px;top:52%}#info{min-height:28px;padding:2px 10px}
   #jina{grid-area:jina;align-self:start;min-height:0;padding:6px 10px;margin:6px 10px 0;font-size:14px}#jina small{font-size:12px}
   #hand{grid-area:hand;--w:clamp(44px,17vh,76px);padding:20px 8px 2px}
   .acts{grid-area:acts;padding:6px 10px 8px;gap:6px}.acts>*{min-height:40px;font-size:14px}
@@ -875,7 +877,7 @@ function pointer(){
   const m=seatOf(),el=S.turn===m?$('me').querySelector('.av'):document.querySelector(`#opp [data-i="${S.turn}"] .av`);
   if(!el){ptr.hidden=true;return}
   const mr=$('mid').getBoundingClientRect(),r=el.getBoundingClientRect();
-  const sx=r.left+r.width/2-mr.left,sy=r.top+r.height/2-mr.top,cx=mr.width/2,cy=mr.height*.47,dx=cx-sx,dy=cy-sy,len=Math.hypot(dx,dy)||1,gap=r.width/2+22;
+  const sx=r.left+r.width/2-mr.left,sy=r.top+r.height/2-mr.top,cx=mr.width/2,cy=mr.height*.47,dx=cx-sx,dy=cy-sy,len=Math.hypot(dx,dy)||1,gap=r.width/2+(LAND()?11:17);
   ptr.hidden=false;ptr.style.left=(sx+dx/len*gap)+'px';ptr.style.top=(sy+dy/len*gap)+'px';
   ptr.style.rotate=(Math.atan2(-dy,-dx)*180/Math.PI+90)+'deg';
 }
