@@ -28,7 +28,7 @@ import java.util.Collections;
 
 /** Runs the game server on this phone and shows the game in a WebView. */
 public class MainActivity extends Activity {
-    private static final int SUN = 0xFFF6DC95, PAPER = 0xFFFBF6EA, INK = 0xFF0B1422;
+    private static final int SUN = 0xFFE9D9B0, PAPER = 0xFFF6F1E4, INK = 0xFF15120D;
 
     private KadiServer server;
     private LanBeacon beacon;
@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setFitsSystemWindows(true);
-        root.setBackgroundColor(0xFF08162A);
+        root.setBackgroundColor(0xFF0B130F);
 
         bar = new TextView(this);
         bar.setTextColor(PAPER);
@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         web = new WebView(this);
-        web.setBackgroundColor(0xFF0F2A4A);
+        web.setBackgroundColor(0xFF131C17);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
         joinUrl = "http://" + ip + ":" + port;
         bar.setTypeface(null, Typeface.BOLD);
         bar.setText(android.text.Html.fromHtml(
-                "No app? Friends on this Wi-Fi can open <font color='#F6DC95'>" + joinUrl + "</font> · tap to share",
+                "No app? Friends on this Wi-Fi can open <font color='#E9D9B0'>" + joinUrl + "</font> · tap to share",
                 android.text.Html.FROM_HTML_MODE_LEGACY));
     }
 
