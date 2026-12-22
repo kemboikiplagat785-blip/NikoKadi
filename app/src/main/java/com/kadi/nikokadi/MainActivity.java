@@ -21,6 +21,8 @@ import android.webkit.WebSettings;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.os.VibrationEffect;
+import android.speech.tts.TextToSpeech;
+import java.util.Locale;
 import android.os.Vibrator;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
@@ -43,6 +45,8 @@ public class MainActivity extends Activity {
     private TextView bar;
     private int port;
     private String joinUrl;
+    private TextToSpeech tts;
+    private boolean ttsReady;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Runnable refresh = new Runnable() {
         @Override
@@ -87,6 +91,30 @@ public class MainActivity extends Activity {
                 if (v == null || !v.hasVibrator()) return;
                 v.vibrate(VibrationEffect.createOneShot(Math.max(10, Math.min(ms, 600)), VibrationEffect.DEFAULT_AMPLITUDE));
             }
+
+            /** A strong double buzz when you have to pick up a penalty. */
+            @JavascriptInterface
+            public void thud(int cards) {
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator()) return;
+                int n = Math.max(1, Math.min(cards, 5));
+                long[] t = new long[n * 2];
+                int[] a = new int[n * 2];
+                for (int i = 0; i < n; i++) {
+                    t[i * 2] = i == 0 ? 0 : 70;
+                    t[i * 2 + 1] = 90;
+                    a[i * 2 + 1] = 255;
+                }
+                v.vibrate(VibrationEffect.createWaveform(t, a, -1));
+            }
+
+            /** Says a short reaction out loud, in Swahili when the phone has that voice. */
+            @JavascriptInterface
+            public void speak(String text) {
+                if (tts == null || !ttsReady || text == null) return;
+                String say = text.length() > 40 ? text.substring(0, 40) : text;
+                tts.speak(say, TextToSpeech.QUEUE_FLUSH, null, "kadi");
+            }
         }, "KadiNative");
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -102,6 +130,15 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         fitOrientation();
+
+        tts = new TextToSpeech(this, status -> {
+            if (status != TextToSpeech.SUCCESS) return;
+            int r = tts.setLanguage(new Locale("sw", "KE"));
+            if (r < 0) r = tts.setLanguage(new Locale("en", "KE"));
+            if (r < 0) tts.setLanguage(Locale.ENGLISH);
+            tts.setSpeechRate(1.05f);
+            ttsReady = true;
+        });
 
         try {
             server = new KadiServer(getAssets());
@@ -172,6 +209,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         ui.removeCallbacks(refresh);
+        if (tts != null) tts.shutdown();
         if (web != null) web.destroy();
         if (beacon != null) beacon.stop();
         if (server != null) server.stop();

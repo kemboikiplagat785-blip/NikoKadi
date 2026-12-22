@@ -9,6 +9,7 @@
 <style>
 /* A private card club: green baize, a walnut rail, brass and ivory. Fine lines, no glow. */
 :root{color-scheme:dark;--felt:#0f3b2c;--deep:#0b130f;--gold:#c9a45c;--gold2:#e9d9b0;--ivory:#f6f1e4;--ink:#15120d;--muted:#a9b6ad;--red:#b8323c;--line:#c9a45c59;--glass:#0b130fd9;--w:clamp(56px,16.5vw,80px);
+--f1:#2a6b4d;--f2:#1b5038;--f3:#113a28;--f4:#0c2c1e;--bf:none;
 --serif:Georgia,"Noto Serif","Times New Roman",serif;
 --lattice:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M0 5L5 0' stroke='%23ffffff' stroke-opacity='.025'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -31,6 +32,7 @@ svg{display:block}
 .card{position:relative;width:var(--w);aspect-ratio:2/3;border-radius:8px;background:#fff;color:var(--ink);box-shadow:0 1px 0 #0004,0 4px 10px #0008;flex:none;padding:0;min-height:0;overflow:hidden;display:block;border:0}
 .card img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .back{background:#0f2a20 url(cards/back.png) center/cover}
+.back,.fanb i,.pl em{filter:var(--bf)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -83,7 +85,7 @@ input[type=text]:focus{outline:none;border-color:var(--gold);background:#ffffff1
 .big{font:700 60px/1 var(--serif);color:var(--gold2);letter-spacing:.22em;text-shadow:0 2px 0 #0009}
 </style>
 <main id="home">
-  <div class="hero"><p class="kick">The Kenyan card game</p><h1>Niko Kadi</h1><p class="sub">2 to 6 players</p><div id="fan" aria-hidden="true"></div></div>
+  <div class="hero"><div class="lang" id="lang"><button data-l="en">EN</button><button data-l="sw">SW</button></div><p class="kick">The Kenyan card game</p><h1>Niko Kadi</h1><p class="sub">2 to 6 players</p><div id="fan" aria-hidden="true"></div></div>
   <div class="orn"></div>
   <div class="set" id="menu">
     <section>
@@ -91,9 +93,12 @@ input[type=text]:focus{outline:none;border-color:var(--gold);background:#ffffff1
       <div><label for="nm">Your name</label><input type="text" id="nm" maxlength="12" autocomplete="nickname" placeholder="Player"></div>
       <div><span class="lab">Computer players</span><div class="chips" id="cb"></div></div>
       <div><span class="lab">Cards each at the start</span><div class="chips" id="cd"></div></div>
+      <div><span class="lab">Computer skill</span><div class="chips" id="cl"></div></div>
       <label class="tog"><input type="checkbox" id="stk">Allow passing a penalty on with another 2, 3 or Joker</label>
       <button class="go" id="solo">Deal the cards</button>
       <button id="cont" hidden>Continue last game</button>
+      <button class="daily" id="daily"><b>Daily challenge</b><small id="dsub"></small></button>
+      <button class="me-row" id="profb"><span id="pfa"></span><div><b id="pfn"></b><small id="pfs"></small></div><span aria-hidden="true">›</span></button>
     </section>
     <section>
       <h2>Play friends</h2>
@@ -109,7 +114,7 @@ input[type=text]:focus{outline:none;border-color:var(--gold);background:#ffffff1
   <div class="set" id="lobby" hidden>
     <section><h2>Room code</h2><div class="big" id="lc"></div><p id="lm" class="lm"></p><p id="lt"></p></section>
     <section><h2>At the table</h2><ul id="seats"></ul>
-      <div id="hostset"><span class="lab">Add computer players</span><div class="chips" id="lb"></div></div>
+      <div id="hostset"><span class="lab">Add computer players</span><div class="chips" id="lb"></div><span class="lab" style="margin-top:10px">Computer skill</span><div class="chips" id="ll"></div></div>
       <button class="go" id="start">Start the game</button><button class="dim" id="lv">Leave room</button></section>
   </div>
 </main>
@@ -124,7 +129,7 @@ input[type=text]:focus{outline:none;border-color:var(--gold);background:#ffffff1
 /* the table: felt inside a wooden rail with gold edging */
 #mid{position:relative;margin:4px 10px 0;min-height:300px;--w:clamp(58px,min(22vw,16.5vh),120px)}
 .tbl{position:absolute;inset:18px 4px 30px;border-radius:50%;border:15px solid transparent;
- background:var(--lattice) padding-box,radial-gradient(ellipse at 50% 42%,#2a6b4d 0%,#1b5038 45%,#113a28 80%,#0c2c1e 100%) padding-box,linear-gradient(165deg,#6e4528,#3a2414 28%,#5e3a20 52%,#26160b 78%,#4a2e19) border-box;
+ background:var(--lattice) padding-box,radial-gradient(ellipse at 50% 42%,var(--f1) 0%,var(--f2) 45%,var(--f3) 80%,var(--f4) 100%) padding-box,linear-gradient(165deg,#6e4528,#3a2414 28%,#5e3a20 52%,#26160b 78%,#4a2e19) border-box;
  box-shadow:0 0 0 1.5px #b8955a,0 0 0 5px #1a0f07,0 24px 40px 6px #000c,inset 0 0 0 2px #c9a45c66,inset 0 12px 50px #000b}
 .tbl::before{content:"";position:absolute;inset:9px;border-radius:50%;border:1.5px dashed #c9a45c45;pointer-events:none}
 .tbl::after{content:"";position:absolute;inset:-15px;border-radius:50%;background:linear-gradient(#ffffff2e,#ffffff00 30%,#ffffff00 70%,#0000004d);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 15px),#000 calc(100% - 14px));mask:radial-gradient(closest-side,#0000 calc(100% - 15px),#000 calc(100% - 14px));pointer-events:none}
@@ -198,12 +203,12 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:70
 .fanb{display:none}
 .frame{display:none}
 /* ---------- arena view: seats on the screen edges, a framed centre, an arc of cards ---------- */
-#game.arena{background:var(--lattice),radial-gradient(ellipse at 50% 46%,#2a6b4d 0%,#1b5038 48%,#0f3324 100%)}
+#game.arena{background:var(--lattice),radial-gradient(ellipse at 50% 46%,var(--f1) 0%,var(--f2) 48%,var(--f3) 100%)}
 .arena .tbl{display:none}
 .arena .pl.t{transform:translate(-50%,0)}.arena .pl.l,.arena .pl.r{transform:translate(-50%,-50%)}
 .arena .frame{display:block;position:absolute;inset:168px 10px 74px;border:1.5px solid #c9a45c99;border-radius:20px;outline:1px solid #c9a45c40;outline-offset:5px;background:radial-gradient(ellipse at 50% 40%,#ffffff10,#00000026);box-shadow:inset 0 0 30px #0006;pointer-events:none}
 .arena .ctr{top:calc(50% + 47px);display:grid;grid-template-columns:auto auto;grid-template-areas:"bar bar" "duo info";align-items:center;justify-items:center;gap:8px 12px}
-.arena .tbar{grid-area:bar}.arena .duo{grid-area:duo}.arena #info{grid-area:info;flex-direction:column;border-radius:14px;padding:8px 10px;white-space:normal;text-align:center}
+.arena .tbar{grid-area:bar}.arena .duo{grid-area:duo}.arena #info{grid-area:info;position:relative;z-index:1;flex-direction:column;border-radius:14px;padding:8px 10px;white-space:normal;text-align:center}
 .arena #info .dir{display:none}.arena #info:not(:has(.pen,.want)){display:none}
 .arena .fanb{display:flex;justify-content:center;margin-top:3px;padding-left:10px}
 .fanb i{width:14px;height:21px;margin-left:-9px;border-radius:2px;background:#0f2a20 url(cards/back.png) center/cover;border:1px solid #ffffffb3;box-shadow:0 1px 3px #0009}
@@ -249,9 +254,9 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:70
 @keyframes yt{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}22%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
 #hand{position:relative;transition:background .3s}
 #hand.myturn{background:linear-gradient(#c9a45c26,#c9a45c00 70%);box-shadow:inset 0 1px 0 #c9a45c99}
-#hand.myturn::before{content:"Your turn";position:absolute;top:3px;left:50%;transform:translateX(-50%);font:700 10px/1 system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+#hand.myturn::before{content:attr(data-l);position:absolute;top:3px;left:50%;transform:translateX(-50%);font:700 10px/1 system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
 #hand.wait .card{filter:brightness(.6) saturate(.6)}
-#hand.wait::before{content:"Waiting for your turn";position:absolute;top:3px;left:50%;transform:translateX(-50%);font:600 10px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+#hand.wait::before{content:attr(data-l);position:absolute;top:3px;left:50%;transform:translateX(-50%);font:600 10px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 #jina{transition:background .3s,border-color .3s}
 #jina.mine{border-color:var(--gold);background:#2a2415f2}
 /* landscape phones: the table on the left at full height, everything else in a column on the right */
@@ -274,7 +279,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:70
 }
 .card .pv{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);min-width:20px;padding:0 5px;border-radius:99px;background:#15120de0;color:var(--gold2);font:700 10px/15px system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 1px #c9a45c80;pointer-events:none}
 .pl .pts{display:block;font-size:10px;font-weight:700;color:var(--gold)}
-#over>div{max-height:calc(100vh - 32px);overflow:auto}
+#over>div{max-height:calc(100vh - 32px);overflow:auto;overflow-x:hidden}
 .count{display:grid;gap:10px}
 .crow{display:grid;grid-template-columns:72px 1fr 44px;align-items:center;gap:8px;background:#ffffff0a;border:1px solid #ffffff14;border-radius:12px;padding:8px}
 .crow .who{display:grid;justify-items:center;font-size:12px;text-align:center;line-height:1.2}.crow .who svg{width:36px;border-radius:50%;background:#12261d;margin-bottom:2px}
@@ -302,15 +307,83 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:70
 .bempty{margin:0;padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
 .bnote{margin:0;font-size:12px;color:var(--muted)}
 .vals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vals span{background:#ffffff0d;border:1px solid #ffffff14;border-radius:10px;padding:6px;text-align:center;font-size:13px}.vals b{display:block;font:700 18px/1.2 var(--serif);color:var(--gold2)}
+/* last card: a red pulse, and a Catch! button for anyone who hasn't said Niko Kadi */
+.pl.last .av svg{box-shadow:0 0 0 2px #d9574f,0 0 0 6px #d9574f40;animation:lastp 1s ease-in-out infinite}
+@keyframes lastp{50%{box-shadow:0 0 0 2px #d9574f,0 0 0 11px #d9574f00}}
+.catch{pointer-events:auto;display:block;margin:3px auto 0;min-height:26px;padding:0 10px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#b8323c;color:#fff;border-color:#f0a8a8;box-shadow:0 3px 8px #0009;animation:cpop .9s ease-in-out infinite}
+@keyframes cpop{50%{transform:scale(1.08)}}
+.arena .catch{grid-column:2;margin:3px 0 0}
+@media (orientation:landscape) and (max-height:560px){.arena .catch{position:absolute;left:100%;top:50%;translate:6px -50%;margin:0;white-space:nowrap}.arena .pl.r .catch{left:auto;right:100%;translate:-6px -50%}}
+#me .catch{display:none}
+.hintb{position:absolute;right:56px;bottom:6px;z-index:4;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;font-size:20px;line-height:1;background:#0b130fcc}
+.hintb b{position:absolute;right:-3px;top:-3px;min-width:18px;height:18px;border-radius:99px;background:var(--gold);color:var(--ink);font:800 11px/18px system-ui,sans-serif}
+#watch{position:absolute;left:8px;top:6px;z-index:3;padding:2px 10px;border-radius:99px;background:#0b130fcc;border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--gold2)}
+.arena #watch{top:auto;bottom:56px}
+#hand .card.hint{box-shadow:0 0 0 3px #7fd1a0,0 0 18px #7fd1a0aa}
+/* the winning moment */
+#win{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:18px;background:radial-gradient(circle at 50% 45%,#0b130f99,#050a07f2);cursor:pointer;overflow:hidden}
+#win .wc{display:flex;justify-content:center;--w:clamp(80px,26vw,150px)}
+#win .wc .card{margin:0 calc(var(--w)*-.12);animation:wland .8s cubic-bezier(.2,.8,.25,1) both;box-shadow:0 18px 40px #000c}
+@keyframes wland{0%{opacity:0;transform:translateY(-60vh) rotate(-40deg) scale(1.7)}70%{opacity:1;transform:translateY(8px) rotate(3deg) scale(1)}100%{transform:none}}
+#win .wf{position:absolute;left:50%;top:45%;width:20px;height:20px;margin:-10px;border-radius:50%;background:radial-gradient(#fff6d8,#e9d9b0 30%,#c9a45c00 70%);animation:wflash 1.2s ease-out both;animation-delay:var(--d)}
+@keyframes wflash{0%{opacity:0;transform:scale(0)}20%{opacity:1}100%{opacity:0;transform:scale(60)}}
+#win .wsp i{position:absolute;left:50%;top:45%;width:8px;height:8px;background:var(--gold2);transform:rotate(45deg);opacity:0;animation:wspark 1.3s ease-out both;animation-delay:var(--d)}
+@keyframes wspark{0%{opacity:1;transform:rotate(var(--a)) translate(0) rotate(45deg)}100%{opacity:0;transform:rotate(var(--a)) translate(min(42vw,300px)) rotate(45deg) scale(.4)}}
+#win p{margin:0;font:700 clamp(34px,10vw,64px)/1 var(--serif);color:var(--gold2);text-shadow:0 3px 0 #000a;animation:pop 3s both}
+#win small{color:var(--muted);font-size:12px}
+/* badge and unlock toasts */
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9;pointer-events:none}
+#toast div{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:14px;background:#122019;border:1px solid var(--gold);box-shadow:0 12px 30px #000c;font-weight:600;white-space:nowrap;animation:toast 3.2s ease both}
+#toast b{font-size:26px}#toast small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+@keyframes toast{0%{opacity:0;transform:translateY(-20px)}10%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+/* home: language, daily challenge, profile */
+.hero{position:relative;padding-top:50px}
+.lang{position:absolute;right:12px;top:12px;display:flex;padding:3px;gap:2px;border-radius:99px;border:1px solid var(--line);background:#0000004d}
+.lang button{min-height:30px;padding:0 10px;border:0;border-radius:99px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.lang button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.daily{display:grid;gap:2px;text-align:left;padding:10px 14px;border-color:var(--gold);background:linear-gradient(100deg,#c9a45c26,#ffffff08)}
+.daily b{font:700 18px/1.2 var(--serif);color:var(--gold2)}.daily b::before{content:"📅 "}.daily small{color:var(--muted);font-weight:400;font-size:13px}
+.me-row{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:#ffffff0a;border:1px solid var(--line);text-align:left}
+.me-row svg{width:44px;border-radius:50%;background:#12261d;box-shadow:0 0 0 2px var(--gold)}
+.me-row div{flex:1;line-height:1.25}.me-row small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+#prof .avs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#prof .avs button{min-height:0;padding:3px;border-radius:50%;aspect-ratio:1;background:#12261d}
+#prof .avs button[aria-pressed=true]{border:2px solid var(--gold);box-shadow:0 0 0 3px #c9a45c40}
+#prof .avs svg{width:100%;border-radius:50%}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.stats span{background:#ffffff0d;border:1px solid #ffffff14;border-radius:10px;padding:6px 4px;text-align:center;font-size:11px;color:var(--muted)}.stats b{display:block;font:700 20px/1.2 var(--serif);color:var(--gold2)}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.bdg div{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:#ffffff0d;border:1px solid var(--line);font-size:12px;line-height:1.2}
+.bdg div b{font-size:22px}.bdg div strong{display:block;font-size:13px}.bdg div small{color:var(--muted)}
+.bdg div.off{opacity:.4;filter:grayscale(1);border-style:dashed}
+.thm{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.thm button{min-height:0;padding:6px;display:grid;gap:4px;justify-items:center;font-size:12px;border-radius:12px}
+.thm button[aria-pressed=true]{border:2px solid var(--gold);background:#c9a45c1f}
+.thm button:disabled{opacity:.55}
+.thm i{width:100%;height:34px;border-radius:8px;box-shadow:inset 0 0 0 1px #ffffff26}
+.thm i.cb{width:28px;height:40px;background:#0f2a20 url(cards/back.png) center/cover}
+.rl{display:grid;gap:14px}
 </style>
 <main id="game" hidden>
   <div class="top"><h1 id="gt">Niko Kadi</h1><button class="dim ic" id="view" aria-label="Switch table view"></button><button class="dim ic" id="snd" aria-label="Sound" aria-pressed="true"></button><button class="dim" id="how2">Rules</button><button class="dim" id="quit">Leave</button></div>
-  <div id="mid"><div class="tbl"></div><div class="frame" aria-hidden="true"><div class="chev l"><i></i><i></i><i></i></div><div class="chev r"><i></i><i></i><i></i></div></div><div id="opp"></div><div class="ctr"><div class="tbar" id="tbar" hidden><i></i></div><div class="duo"><div class="st" id="deck"></div><div class="st" id="pile"></div></div><div id="info"></div></div><div class="pl" id="me"></div><div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 12h-5v6H9v-6H4z" fill="#c9a45c" stroke="#15120d" stroke-width="1.2" stroke-linejoin="round"/></svg></div><div id="yt" aria-live="assertive"></div><div id="bubs" aria-live="polite"></div><button class="emob" id="emo" aria-label="Send a reaction" aria-expanded="false">☺</button><div id="emop" hidden></div></div>
+  <div id="mid"><div class="tbl"></div><div class="frame" aria-hidden="true"><div class="chev l"><i></i><i></i><i></i></div><div class="chev r"><i></i><i></i><i></i></div></div><div id="opp"></div><div class="ctr"><div class="tbar" id="tbar" hidden><i></i></div><div class="duo"><div class="st" id="deck"></div><div class="st" id="pile"></div></div><div id="info"></div></div><div class="pl" id="me"></div><div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 12h-5v6H9v-6H4z" fill="#c9a45c" stroke="#15120d" stroke-width="1.2" stroke-linejoin="round"/></svg></div><div id="yt" aria-live="assertive"></div><div id="bubs" aria-live="polite"></div><button class="emob" id="emo" aria-label="Send a reaction" aria-expanded="false">☺</button><div id="emop" hidden></div><button class="hintb" id="hint" aria-label="Hint: show a card you can play">💡<b id="hn">3</b></button><div id="watch" hidden></div></div>
   <div id="jina" role="status"></div>
   <div id="hand"></div>
   <div class="acts"><button id="pick">Pick a card</button><button id="say" aria-pressed="false">Niko Kadi!</button><button class="go" id="play">Play</button></div>
 </main>
 <div id="fx" aria-hidden="true"></div>
+<div id="win" hidden></div>
+<div id="toast" aria-live="polite"></div>
+<div class="sheet" id="prof" hidden><div>
+  <h2>Your profile</h2>
+  <div><span class="lab">Face</span><div class="avs" id="pav"></div></div>
+  <div><span class="lab">Hat</span><div class="chips" id="phat"></div></div>
+  <div class="stats" id="pst"></div>
+  <h3>Badges</h3><div class="bdg" id="pbg"></div>
+  <h3>Table</h3><div class="thm" id="pfelt"></div>
+  <h3>Card backs</h3><div class="thm" id="pback"></div>
+  <label class="tog"><input type="checkbox" id="pvoice">Say reactions out loud</label>
+  <button class="go" id="px">Done</button>
+</div></div>
 <div id="shout" aria-live="polite"></div>
 <div class="sheet" id="suit" hidden><div><h2>Change the game to</h2><div class="suits" id="sb"></div><button id="sx">Cancel</button></div></div>
 <div class="sheet" id="over" hidden><div><h2 id="ot"></h2><div id="os"></div><button class="go" id="again">Play again</button><div class="row"><button id="olead">Leaderboard</button><button id="oq">Leave</button></div></div></div>
@@ -322,6 +395,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:70
   <div class="row"><button class="dim" id="bclr">Clear</button><button class="go" id="bx">Close</button></div>
 </div></div>
 <div class="sheet" id="rules" hidden><div>
+  <div class="rl en">
   <h2>How to play</h2>
   <p>On your turn, match the top card by shape or number. If you can't, pick a card and your turn ends. You can put down several cards of the same number together; the last one you tap goes on top.</p>
   <dl>
@@ -335,11 +409,36 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:70
   <h3>Winning</h3>
   <p>Say “Niko Kadi!” before the turn you win on. Tap it before your last-but-one play, or while others are playing. Then finish with one answer card, several answer cards of one number, or questions with their answer.</p>
   <p>Finish without saying it and you pick 2. End on any other card and you pick 1.</p>
+  <h3>Catch!</h3>
+  <p>A player with 1 or 2 cards who could finish but hasn't said Niko Kadi can be caught: tap Catch! by their seat and they pick 2. Call it wrongly and you pick 1.</p>
   <h3>Points</h3>
   <p>When someone wins, the cards left in everyone else's hands are counted and the winner scores the total. Points add up over the games you play together.</p>
   <div class="vals"><span><b>4 – 10</b>face value</span><span><b>10</b>J, Q, K</span><span><b>15</b>A</span><span><b>20</b>2</span><span><b>30</b>3</span><span><b>50</b>Joker</span></div>
   <h3>Turn clock</h3>
   <p>You have 30 seconds for each turn. If the time runs out, you pick 1 card as a penalty, plus any penalty you already owed, and your turn passes.</p>
+  </div>
+  <div class="rl sw" hidden>
+  <h2>Jinsi ya kucheza</h2>
+  <p>Zamu yako ikifika, linganisha karata ya juu kwa umbo au namba. Usipoweza, chukua karata moja na zamu yako inaisha. Unaweza kuweka pamoja karata kadhaa za namba moja; ya mwisho unayogusa ndiyo inakaa juu.</p>
+  <dl>
+    <dt>8, Q</dt><dd>Maswali. Weka jibu katika zamu hiyo hiyo, la umbo sawa na swali lako la mwisho. Huna jibu? Unachukua 1. Maswali yanaweza kufuatana kwa umbo au namba.</dd>
+    <dt>4 5 6 7 9 10</dt><dd>Majibu, na karata pekee unazoweza kumalizia nazo.</dd>
+    <dt>2, 3, Joker</dt><dd>Mchezaji anayefuata anachukua 2, 3 au 5. Zikiwekwa kadhaa pamoja zinajumlishwa. Joker inakaa juu ya karata yoyote, na karata yoyote inaweza kuifuata.</dd>
+    <dt>A</dt><dd>Inakaa juu ya karata yoyote na kubadilisha mchezo uwe umbo unalochagua. Dhidi ya adhabu, inaifuta; A ya pili katika mchezo huo huo pia inabadilisha umbo.</dd>
+    <dt>K</dt><dd>Inarudisha zamu kwa mchezaji aliyetangulia. K mbili zinafutana.</dd>
+    <dt>J</dt><dd>Inamruka mchezaji anayefuata. J mbili zinawaruka wawili.</dd>
+  </dl>
+  <h3>Kushinda</h3>
+  <p>Sema “Niko Kadi!” kabla ya zamu utakayoshinda nayo. Igusa kabla ya mchezo wako wa pili kutoka mwisho, au wakati wengine wanacheza. Kisha malizia kwa karata moja ya jibu, karata kadhaa za jibu za namba moja, au maswali pamoja na jibu lake.</p>
+  <p>Ukimaliza bila kusema, unachukua 2. Ukimalizia kwa karata nyingine yoyote, unachukua 1.</p>
+  <h3>Kamata!</h3>
+  <p>Mchezaji mwenye karata 1 au 2 anayeweza kumaliza lakini hajasema Niko Kadi anaweza kukamatwa: gusa Kamata! karibu na kiti chake naye anachukua 2. Ukikosea, wewe unachukua 1.</p>
+  <h3>Pointi</h3>
+  <p>Mtu akishinda, karata zilizobaki mikononi mwa wengine zinahesabiwa na mshindi anapata jumla yake. Pointi zinaongezeka katika michezo mnayocheza pamoja.</p>
+  <div class="vals"><span><b>4 – 10</b>thamani yake</span><span><b>10</b>J, Q, K</span><span><b>15</b>A</span><span><b>20</b>2</span><span><b>30</b>3</span><span><b>50</b>Joker</span></div>
+  <h3>Saa ya zamu</h3>
+  <p>Una sekunde 30 kwa kila zamu. Muda ukiisha, unachukua karata 1 kama adhabu, pamoja na adhabu yoyote uliyokuwa nayo, na zamu yako inapita.</p>
+  </div>
   <button class="go" id="rx">Got it</button></div></div>
 
 <script>
@@ -350,7 +449,10 @@ const PTS=c=>c[0]==='*'?50:c[0]==='3'?30:c[0]==='2'?20:c[0]==='A'?15:'TJQK'.incl
 const handPts=h=>h.reduce((t,c)=>t+PTS(c),0);
 const DECK=[...'A23456789TJQK'].flatMap(r=>[...SUITS].map(s=>r+s)).concat('*R','*B');
 const isQ=c=>c[0]==='8'||c[0]==='Q',isAns=c=>ANS.includes(c[0]),isPen=c=>c[0] in PEN;
-const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+// a seeded random source makes the daily challenge deal the same cards on every phone
+let RND=Math.random;
+const seeded=n=>()=>{n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.floor(RND()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 const top1=G=>G.pile[G.pile.length-1];
 // may b sit on a inside one play?
 const follows=(a,b)=>isQ(a)?(isQ(b)?a[0]===b[0]||a[1]===b[1]:isAns(b)&&a[1]===b[1]):a[0]===b[0];
@@ -376,11 +478,12 @@ function finishable(h){
   return q.some(c=>go(c,q.filter(x=>x!==c)));
 }
 function newGame(players,o){
+  if(o.seed)RND=seeded(o.seed);
   const deck=shuffle([...DECK]);
-  const G={id:Math.random().toString(36).slice(2,9),phase:'play',n:0,ver:0,dir:1,pen:0,suit:null,stack:!!o.stack,deal:o.deal,win:-1,shout:null,
+  const G={id:Math.random().toString(36).slice(2,9),phase:'play',n:0,ver:0,dir:1,pen:0,suit:null,stack:!!o.stack,deal:o.deal,win:-1,shout:null,lvl:['easy','sharp'].includes(o.lvl)?o.lvl:'normal',
     players:players.map(p=>({...p,h:deck.splice(0,o.deal),said:false,ok:false})),deck,pile:[]};
   G.pile=deck.splice(deck.findIndex(isAns),1);
-  G.turn=Math.floor(Math.random()*players.length);G.msg='Cards dealt. '+G.players[G.turn].n+' starts.';
+  G.turn=Math.floor(RND()*players.length);RND=Math.random;G.msg='Cards dealt. '+G.players[G.turn].n+' starts.';
   G.players.forEach(p=>{if(p.b&&finishable(p.h))p.said=true});G.players[G.turn].ok=G.players[G.turn].said;
   return G;
 }
@@ -396,7 +499,8 @@ function take(G,p,n){
 const shout=(G,p)=>{G.shout={i:(G.shout?.i||0)+1,who:p.n}};
 function endTurn(G,p,steps){
   const could=finishable(p.h),before=p.told;
-  if(p.b)p.said=could;else p.said=p.said&&could;
+  // computer players sometimes forget to say it, and can then be caught
+  if(p.b)p.said=could&&(before||Math.random()>(G.lvl==='easy'?.35:G.lvl==='sharp'?0:.12));else p.said=p.said&&could;
   if(p.said&&!before)shout(G,p);
   p.told=p.said;p.ok=false;
   const n=G.players.length;
@@ -410,6 +514,14 @@ function apply(G,seat,a){
     if(seat===G.turn){p.said=!p.said;if(!p.said)p.told=p.ok=false;return true}
     if(p.said||!finishable(p.h))return false;
     p.said=p.told=true;shout(G,p);return true;
+  }
+  // catch: call out a player with 1 or 2 cards who could finish but hasn't said Niko Kadi
+  if(a.t==='catch'){
+    const q=G.players[a.who];
+    if(!q||a.who===seat||q.h.length>2||q.said)return false;
+    const ok=finishable(q.h),n=take(G,ok?q:p,ok?2:1);
+    G.msg=ok?p.n+' caught '+q.n+' without Niko Kadi. '+q.n+' picks '+n+'.':p.n+' called out '+q.n+' wrongly and picks '+n+'.';
+    G.caught={i:(G.caught?.i||0)+1,by:seat,who:a.who,ok:ok?1:0};return true;
   }
   if(seat!==G.turn)return false;
   if(a.t==='late'){
@@ -449,21 +561,29 @@ function botMove(G){
   const go=(seq)=>{if(all.length>3000)return;if(seq.length)all.push(seq);
     for(const c of h)if(!seq.includes(c)&&(seq.length?follows(seq[seq.length-1],c):fits(G,c)))go([...seq,c])};
   go([]);
-  const N=G.players.length,nx=G.players[((G.turn+G.dir)%N+N)%N],danger=nx.said||nx.h.length<3;
+  const N=G.players.length,nx=G.players[((G.turn+G.dir)%N+N)%N],danger=nx.said||nx.h.length<3,lv=G.lvl;
+  const close=G.players.some((q,i)=>i!==G.turn&&q.h.length<=2);
   let best=null,bs=-1e9;
   for(const s of all){
-    const l=s[s.length-1],left=h.filter(c=>!s.includes(c));let v=s.length*4+Math.random();
+    const l=s[s.length-1],left=h.filter(c=>!s.includes(c));
+    // easy: mostly random, but it still takes a win when it has one
+    if(lv==='easy'){const v=Math.random()*10+(!left.length?(isAns(l)&&p.ok?1000:-30):0)-(isQ(l)?6:0);if(v>bs){bs=v;best=s}continue}
+    let v=s.length*4+Math.random();
     if(!left.length)v+=isAns(l)?(p.ok?1000:-30):-15;
     if(left.length&&finishable(left))v+=40;
     if(isQ(l))v-=9;
-    if(l[0]==='A')v-=G.pen?0:7;
-    if(isPen(l))v+=danger?14:-2;
+    if(l[0]==='A')v-=G.pen?0:lv==='sharp'?12:7;
+    if(isPen(l))v+=danger?14:lv==='sharp'?-9:-2;
     if((l[0]==='J'||l[0]==='K')&&danger)v+=8;
+    // sharp: when someone is close to winning, dump the cards that cost the most points
+    if(lv==='sharp'&&close)v+=s.reduce((t,c)=>t+PTS(c),0)*.25;
     if(v>bs){bs=v;best=s}
   }
   if(!best)return{t:'pick'};
   const left=h.filter(c=>!best.includes(c)),cnt=s=>left.filter(c=>c[1]===s).length;
-  return{t:'play',c:best,s:[...SUITS].sort((a,b)=>cnt(b)-cnt(a))[0]};
+  // sharp: break ties towards the shape most already played (fewer left in other hands)
+  const gone=s=>lv==='sharp'?G.pile.filter(c=>c[1]===s).length*.1:0;
+  return{t:'play',c:best,s:[...SUITS].sort((a,b)=>cnt(b)+gone(b)-cnt(a)-gone(a))[0]};
 }
 /*END*/
 </script>
@@ -503,7 +623,8 @@ $('fan').innerHTML=fan.map(c=>card(c)).join('');
 [...$('fan').children].forEach((e,i)=>e.style.transform=`rotate(${(i-2)*11}deg)`);
 
 /* ---------- session ---------- */
-let S=null,host=false,T=null,me=null,code='',sel=[],bt=0,tick=0,dl=0,dlv=-1,acts=[],ai=0,seen={},gone={},hostSeen=0,shoutI=0,handWas='',opt={bots:3,deal:4,...store.get('kadi-opt')},drawn='';
+let S=null,host=false,T=null,me=null,code='',sel=[],bt=0,tick=0,dl=0,dlv=-1,acts=[],ai=0,seen={},gone={},hostSeen=0,shoutI=0,handWas='',opt={bots:3,deal:4,lvl:'normal',lang:'en',...store.get('kadi-opt')},drawn='',caughtI=0,rmMine='',catchT=0;
+const L=(en,sw)=>opt.lang==='sw'?sw:en;
 /* ---------- turn clock ---------- */
 const TURN=30000;let tStart=now0(),tKey='',lastTick=0,overT=0,prev=null,hidAt=0;
 function now0(){return Date.now()}
@@ -557,20 +678,22 @@ function dealAnim(){
   if(pe)fly(from,box(pe),S.pile[S.pile.length-1],k*step+120,{snd:'place',el:pe,r0:180});
 }
 function animate(before){
-  const m=seatOf(),cur={id:S.id,ver:S.ver,pile:S.pile.length,counts:S.players.map(p=>p.h.length),turn:S.turn,hand:[...(S.players[m]?.h||[])],late:S.late|0,phase:S.phase},P=prev;prev=cur;
+  const m=seatOf(),cur={id:S.id,ver:S.ver,pile:S.pile.length,counts:S.players.map(p=>p.h.length),turn:S.turn,hand:[...(S.players[m]?.h||[])],late:S.late|0,phase:S.phase,pen:S.pen|0},P=prev;prev=cur;
   if(!P||P.id!==cur.id){if(S.phase==='play'&&!S.ver){dealAnim();if(S.turn===m&&S.players[m])yourTurn(1900)}return}
   if(P.ver===cur.ver&&P.pile===cur.pile&&P.counts.join()===cur.counts.join())return;
   const actor=P.turn,played=cur.pile-P.pile,dk=$('deck').querySelector('.card');let t=0;
   if(cur.late>P.late)sfx('buzz');
   if(played>0){
     const els=[...$('pile').querySelectorAll('.card')],top=els[els.length-1];
+    if(actor===m&&m>=0){const pl=S.pile.slice(-played),f=flags();if(pl.some(c=>c[0]==='*'))f.joker=1;if(P.pen>0&&pl[pl.length-1][0]==='A')f.cancel++}
     S.pile.slice(-played).forEach((c,k)=>{const el=els[els.length-played+k]||null,to=box(el||top);
       fly((actor===m&&before[c])||seatBox(actor)||to,to,c,k*130,{snd:'place',el,r0:actor===m?0:-30,dur:420})});
     t=played*130+260;
   }
   if(dk&&P.counts.length===cur.counts.length){const from=box(dk);
     cur.counts.forEach((cnt,i)=>{const g=cnt-P.counts[i]+(i===actor&&played>0?played:0);if(g<=0)return;
-      if(i===m)cur.hand.filter(c=>!P.hand.includes(c)).forEach((c,k)=>{const el=handEl(c);if(el)fly(from,box(el),c,t+k*140,{snd:'slide',el,r0:-14})});
+      if(i===m){flags().picked+=g;if(g>=2)setTimeout(()=>thud(g),t);
+        cur.hand.filter(c=>!P.hand.includes(c)).forEach((c,k)=>{const el=handEl(c);if(el)fly(from,box(el),c,t+k*140,{snd:'slide',el,r0:-14})})}
       else{for(let k=0;k<g;k++)fly(from,seatBox(i),null,t+k*140,{snd:'slide'});
         if(!T&&g>=2&&S.players[i]?.b===1&&Math.random()<.45)setTimeout(()=>bubble(i,[3,7,0][Math.floor(Math.random()*3)]),t+g*140+200)}
     })}
@@ -597,7 +720,7 @@ function pub(){
   S.n++;
   if(T)T.presence({g:JSON.parse(JSON.stringify(S))}).catch(()=>{});
   else store.set('kadi-solo',S.phase==='play'?S:null);
-  draw();plan();
+  draw();plan();botCatch();
 }
 function plan(){
   clearTimeout(bt);
@@ -613,9 +736,9 @@ function act(a){
 }
 const botSeats=(n,used)=>BOTS.filter(b=>!used.includes(b)).slice(0,n).map(n=>({n,b:1}));
 
-$('solo').onclick=()=>{host=true;T=null;const n=myName();S=newGame([{n},...botSeats(opt.bots,[n])],{deal:opt.deal,stack:$('stk').checked});begin();pub()};
+$('solo').onclick=()=>{host=true;T=null;const n=myName();S=newGame([{n,...look()},...botSeats(opt.bots,[n])],{deal:opt.deal,stack:$('stk').checked,lvl:opt.lvl});begin();pub()};
 $('cont').onclick=()=>{S=store.get('kadi-solo');if(!S)return;host=true;T=null;begin();draw();plan()};
-function begin(){sel=[];dlv=-1;shoutI=S?.shout?.i||0;drawn=''}
+function begin(){sel=[];dlv=-1;shoutI=S?.shout?.i||0;caughtI=S?.caught?.i||0;drawn=''}
 
 /* rooms: the opener's page runs the game and shares its state; everyone else sends their moves.
    Same Wi-Fi: the room lives on the opener's phone and other phones find it by its beacon.
@@ -629,8 +752,8 @@ async function scan(){
 function rooms(){
   if(!$('rooms'))return;
   const seen=new Set(),list=nearby.filter(r=>!seen.has(r.code)&&seen.add(r.code));
-  const html=list.length?list.map(r=>{const n=r.people|0;return `<li><div><b>${r.code}</b><small>${esc(r.host||'Someone')} · ${n} ${n===1?'person':'people'} · ${r.phase==='play'?'playing now':'waiting to start'}${r.ip?'':' · this phone'}</small></div><button class="go" data-code="${r.code}">Join</button></li>`}).join('')
-    :'<li class="none">Looking for rooms on this Wi-Fi…</li>';
+  const html=list.length?list.map(r=>{const n=r.people|0;return `<li><div><b>${r.code}</b><small>${esc(r.host||L('Someone','Mtu'))} · ${L(n+(n===1?' person':' people'),'watu '+n)} · ${r.phase==='play'?L('playing now','wanacheza sasa'):L('waiting to start','wanasubiri kuanza')}${r.ip?'':L(' · this phone',' · simu hii')}</small></div><button class="go" data-code="${r.code}">${L('Join','Ingia')}</button></li>`}).join('')
+    :`<li class="none">${L('Looking for rooms on this Wi-Fi…','Tunatafuta vyumba kwenye Wi-Fi hii…')}</li>`;
   if($('rooms').innerHTML!==html)$('rooms').innerHTML=html;
 }
 setInterval(()=>{if(LAN&&opt.mode!=='online'&&!$('menu').hidden&&!$('home').hidden)scan()},1500);
@@ -733,34 +856,39 @@ function onlineRoom(c){
 
 async function enter(c,opening){
   rmode=opt.mode==='online'?'online':'wifi';
-  $('oerr').textContent=rmode==='online'?'Connecting to the online server…':'Connecting…';$('make').disabled=$('join').disabled=true;
+  $('oerr').textContent=rmode==='online'?L('Connecting to the online server…','Tunaunganisha na seva ya mtandaoni…'):L('Connecting…','Tunaunganisha…');$('make').disabled=$('join').disabled=true;
   try{
     T=await openRoom(c);code=c;host=opening;acts=[];ai=0;seen={};gone={};me=null;hostSeen=now();S=null;begin();
-    if(opening)S={phase:'lobby',term:1,n:1,bots:0,deal:opt.deal,stack:$('stk').checked,players:[]};
-    await T.presence({n:myName(),cid,...(opening?{g:S}:{})});
-    T.onPeers(()=>peers(),()=>lost('The connection to the room ended.'));
+    if(opening)S={phase:'lobby',term:1,n:1,bots:0,deal:opt.deal,stack:$('stk').checked,lvl:opt.lvl,players:[]};
+    await T.presence({n:myName(),cid,...look(),...(opening?{g:S}:{})});
+    T.onPeers(()=>peers(),()=>lost(L('The connection to the room ended.','Muunganisho wa chumba umekatika.')));
     clearInterval(tick);tick=setInterval(peers,1000);
     $('oerr').textContent='';draw();
-  }catch(e){T=null;$('oerr').textContent=rmode==='online'?'Couldn’t reach the online server. Check your internet connection and try again.'
-    :e==='nf'?'No room with that code on this Wi-Fi. Check both phones are on the same Wi-Fi, or choose Online.'
-    :'Can’t reach that phone. Check you’re both on the same Wi-Fi.'}
+  }catch(e){T=null;$('oerr').textContent=rmode==='online'?L('Couldn’t reach the online server. Check your internet connection and try again.','Imeshindikana kufikia seva ya mtandaoni. Angalia intaneti yako kisha ujaribu tena.')
+    :e==='nf'?L('No room with that code on this Wi-Fi. Check both phones are on the same Wi-Fi, or choose Online.','Hakuna chumba chenye msimbo huo kwenye Wi-Fi hii. Hakikisha simu zote ziko kwenye Wi-Fi moja, au chagua Mtandaoni.')
+    :L('Can’t reach that phone. Check you’re both on the same Wi-Fi.','Imeshindikana kufikia simu hiyo. Hakikisha mko kwenye Wi-Fi moja.')}
   $('make').disabled=$('join').disabled=false;
 }
 function lost(t){leave();$('oerr').textContent=t}
 function leave(){
   clearTimeout(bt);clearInterval(tick);if(T)Promise.resolve(T.leave()).catch(()=>{});
-  T=null;S=null;host=false;sel=[];$('over').hidden=$('suit').hidden=true;draw();
+  T=null;S=null;host=false;sel=[];$('over').hidden=$('suit').hidden=$('win').hidden=true;draw();
 }
 $('make').onclick=()=>enter(Array.from({length:4},()=>'ABCDEFGHJKMNPRSTUVWXYZ'[Math.floor(Math.random()*22)]).join(''),true);
-$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();/^[A-Z]{4}$/.test(c)?enter(c,false):$('oerr').textContent='The code is 4 letters.'};
+$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();/^[A-Z]{4}$/.test(c)?enter(c,false):$('oerr').textContent=L('The code is 4 letters.','Msimbo ni herufi 4.')};
 $('code').onkeydown=e=>{if(e.key==='Enter')$('join').click()};
 $('rooms').onclick=e=>{const b=e.target.closest('[data-code]');if(b&&!$('join').disabled)enter(b.dataset.code,false)};
 $('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;opt.mode=b.dataset.m;menu();$('oerr').textContent='';if(opt.mode==='wifi')scan()};
 
 const okState=g=>g&&typeof g==='object'&&Array.isArray(g.players)&&g.players.length<=6&&(g.phase==='lobby'||(Array.isArray(g.pile)&&g.pile.length&&g.pile.every(c=>DECK.includes(c))&&Array.isArray(g.deck)&&g.players.every(p=>Array.isArray(p.h)&&p.h.every(c=>DECK.includes(c)))));
+function watchChip(){
+  if(!S||!S.players||S.phase==='lobby')return;
+  const wn=T?people(T.peers()).filter(x=>!S.players.some(q=>q.p===x.p)).length:0,seated=S.players.some(q=>q.p===me)||!T;
+  $('watch').hidden=!wn;const tx=!seated?L('👁 You’re watching','👁 Unatazama'):L('👁 '+wn+' watching','👁 '+wn+' wanatazama');if($('watch').textContent!==tx)$('watch').textContent=tx;
+}
 function peers(){
   if(!T)return;
-  const ps=T.peers();me=ps.find(p=>p.sameTab)?.peer||me;if(!me)return;
+  const ps=T.peers();me=ps.find(p=>p.sameTab)?.peer||me;if(!me)return;watchChip();
   for(const q of ps){const e=q.presence.emo;if(q.peer===me||!e||typeof e!=='object')continue;
     const was=emoSeen[q.peer];emoSeen[q.peer]=Math.max(was||0,e.i|0);
     if(was!==undefined&&(e.i|0)>was&&Number.isInteger(e.k)){const seat=S?.players?.findIndex(x=>x.p===q.peer);if(seat>=0)bubble(seat,e.k)}}
@@ -770,19 +898,25 @@ function peers(){
   if(h){hostSeen=now();const g=h.presence.g;
     if(!S||g.n!==S.n||g.term!==S.term){S=JSON.parse(JSON.stringify(g));sel=sel.filter(c=>S.players[seatOf()]?.h?.includes(c));draw()}
     return}
-  if(!S){if(now()-hostSeen>8000)lost('No open room has that code.');return}
+  if(!S){if(now()-hostSeen>8000)lost(L('No open room has that code.','Hakuna chumba wazi chenye msimbo huo.'));return}
   // the opener left: the first person still here carries the game on
   if(now()-hostSeen>7000){
     const next=ps.filter(p=>p.presence.n&&(S.phase==='lobby'||S.players.some(q=>q.p===p.peer))).map(p=>p.peer).sort()[0];
     if(next===me){host=true;S.term++;seen={};ps.forEach(p=>seen[p.peer]=Math.max(0,...(p.presence.acts||[]).map(a=>a.i|0)));dlv=-1;pub()}
   }
 }
-const people=ps=>ps.filter(p=>typeof p.presence.n==='string'&&p.presence.n).map(p=>({n:p.presence.n.slice(0,12),p:p.peer,cid:String(p.presence.cid||'').slice(0,12)}));
+const people=ps=>ps.filter(p=>typeof p.presence.n==='string'&&p.presence.n).map(p=>({n:p.presence.n.slice(0,12),p:p.peer,cid:String(p.presence.cid||'').slice(0,12),...lookOf(p.presence)}));
 function hosting(ps){
   let ch=false;const hum=people(ps);
   if(S.phase==='lobby'){
     const known=S.players.map(q=>q.p),list=[...hum].sort((a,b)=>(known.indexOf(a.p)+1||99)-(known.indexOf(b.p)+1||99)).slice(0,6);
     if(JSON.stringify(list)!==JSON.stringify(S.players)){S.players=list;S.bots=Math.min(S.bots,6-list.length);pub()}
+    return}
+  // rematch: the next deal starts once everyone still at the table has tapped Rematch
+  if(S.phase==='over'){
+    const hm=S.players.filter(q=>!q.b&&q.p),ready=hm.filter(q=>ps.find(x=>x.peer===q.p)?.presence.rm===S.id).map(q=>q.p);
+    if(hm.length&&ready.length===hm.length){deal();return}
+    if(JSON.stringify(ready)!==JSON.stringify(S.rdy||[])){S.rdy=ready;pub()}
     return}
   for(const q of S.players){
     if(!q.cid)continue;
@@ -796,7 +930,7 @@ function hosting(ps){
     for(const a of p.presence.acts){
       if(!a||!((a.i|0)>(seen[p.peer]||0)))continue;
       seen[p.peer]=a.i|0;
-      if(seat>=0&&p.peer!==me&&(a.t==='say'||a.v===S.ver)&&apply(S,seat,a))ch=true;
+      if(seat>=0&&p.peer!==me&&(a.t==='say'||a.t==='catch'||a.v===S.ver)&&apply(S,seat,a))ch=true;
     }
   }
   if(ch)pub();
@@ -804,58 +938,69 @@ function hosting(ps){
 function deal(){
   const old=S.players,hum=T?people(T.peers()).sort((a,b)=>(old.findIndex(q=>q.p===a.p)+1||99)-(old.findIndex(q=>q.p===b.p)+1||99)).slice(0,6):null;
   const nb=T?Math.min(S.bots||0,6-hum.length):0;
-  const ps=(T?[...hum,...botSeats(nb,hum.map(x=>x.n))]:old.map(({n,b})=>b?{n,b}:{n})).map(x=>{const o=old.find(q=>x.p?q.p===x.p:q.n===x.n&&!q.p);return{...x,w:o?.w||0,pts:o?.pts||0}});
+  const ps=(T?[...hum,...botSeats(nb,hum.map(x=>x.n))]:old.map(({n,b,f,hat})=>b?{n,b}:{n,f,hat})).map(x=>{const o=old.find(q=>x.p?q.p===x.p:q.n===x.n&&!q.p);return{...x,w:o?.w||0,pts:o?.pts||0}});
   if(ps.length<2)return false;
-  const keep={term:S.term,bots:S.bots,n:S.n,shout:S.shout};
-  S=Object.assign(newGame(ps,S),keep);sel=[];dlv=-1;pub();return true;
+  const keep={term:S.term,bots:S.bots,n:S.n,shout:S.shout,caught:S.caught,...(S.daily?{daily:S.daily}:{})};
+  S=Object.assign(newGame(ps,S.daily?{...S,seed:seedOf(S.daily)}:S),keep);sel=[];dlv=-1;pub();return true;
 }
 $('start').onclick=()=>deal();
-$('again').onclick=()=>{if(!deal()){S.phase='lobby';S.players=[];pub();peers()}};
+$('again').onclick=()=>{
+  if(T&&!(host&&(rmMine===S.id||(S.rdy||[]).includes(me)))){rmMine=S.id;T.presence({rm:S.id}).catch(()=>{});draw();if(host)peers();return}
+  if(!deal()){S.phase='lobby';S.players=[];pub();peers()}};
 
 /* ---------- screen ---------- */
 function draw(){
-  if(!S){prev=null;show(T?'lobby':'menu');$('cont').hidden=!store.get('kadi-solo');if(T){$('lc').textContent=code;$('lm').textContent=rmode==='online'?'Online room':'Wi-Fi room';$('lt').textContent='Looking for the room…';$('seats').innerHTML='';$('start').hidden=$('hostset').hidden=true}return}
+  if(!S){prev=null;show(T?'lobby':'menu');homeMe();$('cont').hidden=!store.get('kadi-solo');if(T){$('lc').textContent=code;$('lm').textContent=rmode==='online'?L('Online room','Chumba cha mtandaoni'):L('Wi-Fi room','Chumba cha Wi-Fi');$('lt').textContent=L('Looking for the room…','Tunatafuta chumba…');$('seats').innerHTML='';$('start').hidden=$('hostset').hidden=true}return}
   if(S.phase==='lobby'){
     prev=null;show('lobby');$('over').hidden=true;$('lc').textContent=code;
-    $('lm').textContent=rmode==='online'?'Online room':'Wi-Fi room';
-    $('lt').textContent=rmode==='online'?'Friends anywhere open Niko Kadi, tap Online, type this code and tap Join room.':'Friends on this Wi-Fi open Niko Kadi and tap Join next to this room under Rooms nearby. They can also type the code.';
-    $('seats').innerHTML=S.players.map((p,i)=>`<li>${face(i)}${esc(p.n)}${p.p===me?' (you)':''}</li>`).join('')+botSeats(S.bots|0,S.players.map(p=>p.n)).map((p,i)=>`<li>${face(S.players.length+i)}${p.n}, computer</li>`).join('');
+    $('lm').textContent=rmode==='online'?L('Online room','Chumba cha mtandaoni'):L('Wi-Fi room','Chumba cha Wi-Fi');
+    $('lt').textContent=rmode==='online'?L('Friends anywhere open Niko Kadi, tap Online, type this code and tap Join room.','Marafiki popote wafungue Niko Kadi, waguse Mtandaoni, waandike msimbo huu kisha waguse Ingia chumbani.'):L('Friends on this Wi-Fi open Niko Kadi and tap Join next to this room under Rooms nearby. They can also type the code.','Marafiki kwenye Wi-Fi hii wafungue Niko Kadi na waguse Ingia karibu na chumba hiki chini ya Vyumba vilivyo karibu. Wanaweza pia kuandika msimbo.');
+    $('seats').innerHTML=S.players.map((p,i)=>`<li>${pface(p,i)}${esc(p.n)}${p.p===me?L(' (you)',' (wewe)'):''}</li>`).join('')+botSeats(S.bots|0,S.players.map(p=>p.n)).map((p,i)=>`<li>${face(S.players.length+i)}${p.n}${L(', computer',', kompyuta')}</li>`).join('');
     $('hostset').hidden=!host;$('start').hidden=false;$('start').disabled=!host||S.players.length+S.bots<2;
-    $('start').textContent=host?'Start the game':'Waiting for the room’s opener to start';
+    $('start').textContent=host?L('Start the game','Anza mchezo'):L('Waiting for the room’s opener to start','Tunamsubiri aliyefungua chumba aanzishe');
     chips('lb',[0,1,2,3,4,5].filter(n=>n<=6-S.players.length),S.bots,n=>{S.bots=n;pub()});
+    lvlChips('ll',S.lvl||'normal',v=>{S.lvl=v;pub()});
     return}
   const before={};
   if(!$('game').hidden)$('hand').querySelectorAll('[data-c]').forEach(e=>before[e.dataset.c]=box(e));
   show('game');
   const m=seatOf(),n=S.players.length,p=S.players[m],mine=m===S.turn&&S.phase==='play',cur=S.players[S.turn];
-  const key=S.id+':'+S.ver;if(key!==tKey){tKey=key;tStart=now();lastTick=0}
+  const key=S.id+':'+S.ver;if(key!==tKey){tKey=key;tStart=now();lastTick=0;hintMsg='';hintSel=[]}
   const live=i=>S.phase==='play'&&i===S.turn&&!S.players[i].b,pf=Math.max(0,tStart+TURN-now())/TURN;
-  $('gt').textContent=T?'Room '+code:'Niko Kadi';
+  $('gt').textContent=T?L('Room ','Chumba ')+code:S.daily?L('Daily challenge','Changamoto ya leo'):'Niko Kadi';
   // seats run clockwise round the rail from your left, in turn order
   const opps=Array.from({length:n},(_,k)=>(Math.max(m,0)+k)%n).filter(i=>i!==m),c=opps.length;
   const ar=ARENA(),spots=edgeSpots(c);
   $('game').classList.toggle('arena',ar);$('game').classList.toggle('ccw',S.dir<0);
   $('opp').innerHTML=opps.map((i,k)=>{const q=S.players[i],a=Math.PI-.3+(k+1)*(Math.PI+.6)/(c+1);
     const [x,y,side]=ar?spots[k]:[50+41*Math.cos(a),50+42*Math.sin(a),''];
-    return `<div class="pl ${side} ${i===S.turn?'on':''} ${live(i)?'tm':''}" data-i="${i}" style="left:${x.toFixed(1)}%;top:${typeof y==='string'?y:y.toFixed(1)+'%'};--p:${pf}"><div class="av">${face(i)}<span class="tmr"></span><em aria-label="${q.h.length} cards">${q.h.length}</em></div><strong>${esc(q.n)}</strong><small class="pts">★ ${q.pts|0}</small><u>${q.told?'Niko Kadi':q.b===2?'Away':''}</u><span class="fanb">${'<i></i>'.repeat(Math.min(q.h.length,9))}</span></div>`}).join('');
-  $('me').hidden=!p;$('me').className=`pl ${mine?'on':''} ${p&&live(m)?'tm':''}`;$('me').style.setProperty('--p',pf);
-  if(p)$('me').innerHTML=`<div class="av">${face(m)}<span class="tmr"></span></div><strong>You</strong><small class="pts">★ ${p.pts|0}</small><u>${p.told?'Niko Kadi':''}</u>`;
-  $('deck').innerHTML=`<div class="card back"></div>${S.deck.length} left`;
+    const cc=!!p&&S.phase==='play'&&q.h.length<=2&&!q.said;
+    return `<div class="pl ${side} ${i===S.turn?'on':''} ${live(i)?'tm':''} ${q.h.length===1&&S.phase==='play'?'last':''}" data-i="${i}" style="left:${x.toFixed(1)}%;top:${typeof y==='string'?y:y.toFixed(1)+'%'};--p:${pf}"><div class="av">${pface(q,i)}<span class="tmr"></span><em aria-label="${q.h.length} cards">${q.h.length}</em></div><strong>${esc(q.n)}</strong><small class="pts">★ ${q.pts|0}</small><u>${q.told?'Niko Kadi':q.b===2?L('Away','Hayupo'):''}</u><span class="fanb">${'<i></i>'.repeat(Math.min(q.h.length,9))}</span>${cc?`<button class="catch" data-w="${i}">${L('Catch!','Kamata!')}</button>`:''}</div>`}).join('');
+  $('me').hidden=!p;$('me').className=`pl ${mine?'on':''} ${p&&live(m)?'tm':''} ${p&&p.h.length===1&&S.phase==='play'?'last':''}`;$('me').style.setProperty('--p',pf);
+  if(p)$('me').innerHTML=`<div class="av">${pface(p,m)}<span class="tmr"></span></div><strong>${L('You','Wewe')}</strong><small class="pts">★ ${p.pts|0}</small><u>${p.told?'Niko Kadi':''}</u>`;
+  $('deck').innerHTML=`<div class="card back"></div>${L(S.deck.length+' left','zimebaki '+S.deck.length)}`;
+  watchChip();
+  const hl=hintLeft();$('hint').hidden=!p||S.phase!=='play';$('hn').textContent=hl;$('hint').disabled=!mine||!hl;
   const pk=S.pile.length+S.pile.slice(-3).join();
-  if(pk!==drawn){drawn=pk;$('pile').innerHTML=S.pile.slice(-3).map(c=>card(c)).join('')+'<span>'+(top1(S)[0]==='*'?'Joker':RN(top1(S)[0])+' of '+SN[top1(S)[1]])+'</span>';
+  if(pk!==drawn){drawn=pk;$('pile').innerHTML=S.pile.slice(-3).map(c=>card(c)).join('')+'<span>'+(top1(S)[0]==='*'?'Joker':RN(top1(S)[0])+L(' of ',' ya ')+SNL(top1(S)[1]))+'</span>';
     [...$('pile').querySelectorAll('.card')].forEach((e,i,a)=>e.style.rotate=(i-a.length+1)*9+'deg')}
   const want=SUITS.includes(S.suit)?S.suit:null;
-  $('info').innerHTML=(S.pen?`<span class="pen">+${S.pen|0}</span><span>penalty</span>`:want?`<span class="want" style="${'HD'.includes(want)?'color:#b8323c':''}"><svg viewBox="0 0 32 32"><use href="#${want}"/></svg></span><span>play ${SN[want]}</span>`:'')+`<span class="dir"><svg viewBox="0 0 40 24" width="28" style="transform:scaleX(${S.dir>0?1:-1})"><path d="M3 12h26M21 4l9 8-9 8" fill="none" stroke="#c9a45c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>turn order</span>`;
+  $('info').innerHTML=(S.pen?`<span class="pen">+${S.pen|0}</span><span>${L('penalty','adhabu')}</span>`:want?`<span class="want" style="${'HD'.includes(want)?'color:#b8323c':''}"><svg viewBox="0 0 32 32"><use href="#${want}"/></svg></span><span>${L('play ','cheza ')+SNL(want)}</span>`:'')+`<span class="dir"><svg viewBox="0 0 40 24" width="28" style="transform:scaleX(${S.dir>0?1:-1})"><path d="M3 12h26M21 4l9 8-9 8" fill="none" stroke="#c9a45c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>${L('turn order','mpangilio wa zamu')}</span>`;
   hand(p,mine);
   say2(p,mine,cur);
-  if(S.shout&&S.shout.i>shoutI){shoutI=S.shout.i;sfx('shout');$('shout').innerHTML=`<div>Niko Kadi!<small>${esc(S.shout.who)}</small></div>`;setTimeout(()=>$('shout').innerHTML='',1750)}
+  if(S.shout&&S.shout.i>shoutI){shoutI=S.shout.i;sfx('shout');speak('Niko Kadi!');$('shout').innerHTML=`<div>Niko Kadi!<small>${esc(S.shout.who)}</small></div>`;setTimeout(()=>$('shout').innerHTML='',1750)}
+  if(S.caught&&S.caught.i>caughtI){caughtI=S.caught.i;const c=S.caught,by=S.players[c.by],wh=S.players[c.who];
+    sfx(c.ok?'shout':'buzz');if(c.who===m&&c.ok||c.by===m&&!c.ok)thud(c.ok?2:1);if(c.ok&&c.by===m)award('eye');if(c.ok)speak(L('Caught!','Umekamatwa!'));
+    $('shout').innerHTML=`<div>${c.ok?L('Caught!','Umekamatwa!'):L('Wrong call!','Umekosea!')}<small>${esc(c.ok?wh?.n:by?.n)} ${L('picks','anachukua')} ${c.ok?2:1}</small></div>`;setTimeout(()=>$('shout').innerHTML='',1750)}
   const ov=S.phase==='over';
-  if(ov)record();
-  if(ov){$('ot').textContent=S.win===m?'You win!':S.players[S.win]?.n+' wins';
-    $('again').disabled=!host;$('again').textContent=host?'Play again':'Waiting for the next deal'}
-  // let the last card land before the result shows
-  if(!ov){clearTimeout(overT);overT=0;$('over').hidden=true}
-  else if($('over').hidden&&!overT)overT=setTimeout(()=>{overT=0;if(S?.phase==='over'){count();$('over').hidden=false}},1300);
+  if(ov){record();profRec()}
+  if(ov){$('ot').textContent=S.win===m?L('You win!','Umeshinda!'):S.players[S.win]?.n+L(' wins',' ameshinda');
+    if(!T){$('again').disabled=false;$('again').textContent=S.daily?L('Try today’s deal again','Jaribu tena karata za leo'):L('Play again','Cheza tena')}
+    else{const hm=S.players.filter(q=>!q.b&&q.p),rd=(S.rdy||[]).length,iR=rmMine===S.id||(S.rdy||[]).includes(me);
+      $('again').disabled=!host&&iR;$('again').textContent=(host&&iR?L('Deal now','Gawa sasa'):iR?L('Waiting for the others','Tunawasubiri wengine'):L('Rematch','Mechi nyingine'))+` · ${rd}/${hm.length} ${L('ready','tayari')}`}}
+  // let the last card land, replay the winning cards, then count
+  if(!ov){clearTimeout(overT);overT=0;$('over').hidden=true;$('win').hidden=true}
+  else if($('over').hidden&&$('win').hidden&&!overT)overT=setTimeout(()=>{if(S?.phase!=='over'){overT=0;return}replay(()=>{overT=0;if(S?.phase==='over'){count();$('over').hidden=false}})},700);
   if(!mine)$('suit').hidden=true;
   animate(before);clock();pointer();
 }
@@ -876,37 +1021,37 @@ function record(){
   store.set('kadi-board',b);
 }
 let btab='all',clrT=0;
-const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?L('just now','sasa hivi'):m<60?L(m+' min ago','dakika '+m+' zilizopita'):m<1440?L(Math.round(m/60)+' h ago','saa '+Math.round(m/60)+' zilizopita'):L(Math.round(m/1440)+' d ago','siku '+Math.round(m/1440)+' zilizopita')};
 function showBoard(){
   const b=board(),me=myName().toLowerCase();
   [...$('btabs').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===btab));
   if(btab==='all'){
     const rows=Object.values(b.p).sort((a,c)=>c.pts-a.pts||c.w-a.w||a.g-c.g);
     $('bl').innerHTML=rows.length?'<ol class="lb">'+rows.map((e,k)=>{const pct=e.g?Math.round(e.w*100/e.g):0,you=!e.cpu&&e.n.toLowerCase()===me;
-      return `<li class="${you?'you':''}"><span class="rk ${k<3?'m'+k:''}">${k+1}</span><div><b>${esc(e.n)}${you?' <em>you</em>':''}${e.cpu?' <em>computer</em>':''}</b><small>${e.g} ${e.g===1?'game':'games'} · ${e.w} ${e.w===1?'win':'wins'} (${pct}%) · best ${e.best}</small></div><strong>${e.pts}<small>pts</small></strong></li>`}).join('')+'</ol>'
-      :'<p class="bempty">No finished games yet. Finish a game and it shows up here.</p>';
+      return `<li class="${you?'you':''}"><span class="rk ${k<3?'m'+k:''}">${k+1}</span><div><b>${esc(e.n)}${you?` <em>${L('you','wewe')}</em>`:''}${e.cpu?` <em>${L('computer','kompyuta')}</em>`:''}</b><small>${L(e.g+(e.g===1?' game':' games'),'michezo '+e.g)} · ${L(e.w+(e.w===1?' win':' wins'),'ushindi '+e.w)} (${pct}%) · ${L('best','bora')} ${e.best}</small></div><strong>${e.pts}<small>${L('pts','pointi')}</small></strong></li>`}).join('')+'</ol>'
+      :`<p class="bempty">${L('No finished games yet. Finish a game and it shows up here.','Bado hakuna mchezo uliokamilika. Maliza mchezo na utaonekana hapa.')}</p>`;
   }else{
-    $('bl').innerHTML=b.recent.length?'<ul class="lr">'+b.recent.map(r=>`<li><div><b>${esc(r.w)}</b> won${r.cpu?' (computer)':''}<small>${r.n} players${r.room?' · room '+esc(r.room):''} · ${ago(r.t)}</small></div><strong>+${r.r}</strong></li>`).join('')+'</ul>'
-      :'<p class="bempty">No finished games yet.</p>';
+    $('bl').innerHTML=b.recent.length?'<ul class="lr">'+b.recent.map(r=>`<li><div><b>${esc(r.w)}</b> ${L('won','alishinda')}${r.cpu?L(' (computer)',' (kompyuta)'):''}<small>${L(r.n+' players','wachezaji '+r.n)}${r.room?L(' · room ',' · chumba ')+esc(r.room):''} · ${ago(r.t)}</small></div><strong>+${r.r}</strong></li>`).join('')+'</ul>'
+      :`<p class="bempty">${L('No finished games yet.','Bado hakuna mchezo uliokamilika.')}</p>`;
   }
-  $('bclr').textContent='Clear';clearTimeout(clrT);
+  $('bclr').textContent=L('Clear','Futa');clearTimeout(clrT);
   $('board').hidden=false;
 }
 $('lead').onclick=$('olead').onclick=()=>{btab='all';showBoard()};
 $('btabs').onclick=e=>{const x=e.target.closest('[data-v]');if(x){btab=x.dataset.v;showBoard()}};
 $('bx').onclick=()=>$('board').hidden=true;
-$('bclr').onclick=()=>{if($('bclr').textContent==='Clear'){$('bclr').textContent='Tap again to clear';clrT=setTimeout(()=>$('bclr').textContent='Clear',3000);return}
+$('bclr').onclick=()=>{if($('bclr').textContent===L('Clear','Futa')){$('bclr').textContent=L('Tap again to clear','Gusa tena kufuta');clrT=setTimeout(()=>$('bclr').textContent=L('Clear','Futa'),3000);return}
   store.set('kadi-board',null);showBoard()};
 function count(){
   countT.forEach(clearTimeout);countT=[];
   const w=S.win,me=seatOf(),rows=S.players.map((q,i)=>({q,i,pts:handPts(q.h)})).filter(r=>r.i!==w),total=rows.reduce((t,r)=>t+r.pts,0);
   let t=300;
   const html=rows.map(r=>{const start=t;t+=r.q.h.length*260+350;
-    return `<div class="crow"><span class="who">${face(r.i)}<b>${r.i===me?'You':esc(r.q.n)}</b></span><span class="minis">${r.q.h.map((c,j)=>`<span class="mini" style="animation-delay:${(start+j*260)/1000}s"><img src="cards/${IMG(c)}.png" alt="${cname(c)}"><i>${PTS(c)}</i></span>`).join('')||'<em>no cards</em>'}</span><span class="csub" data-i="${r.i}" data-t="${start}">0</span></div>`}).join('');
+    return `<div class="crow"><span class="who">${pface(r.q,r.i)}<b>${r.i===me?L('You','Wewe'):esc(r.q.n)}</b></span><span class="minis">${r.q.h.map((c,j)=>`<span class="mini" style="animation-delay:${(start+j*260)/1000}s"><img src="cards/${IMG(c)}.png" alt="${cname(c)}"><i>${PTS(c)}</i></span>`).join('')||`<em>${L('no cards','hana karata')}</em>`}</span><span class="csub" data-i="${r.i}" data-t="${start}">0</span></div>`}).join('');
   const tot=S.players.map((q,i)=>({q,i})).sort((a,b)=>(b.q.pts|0)-(a.q.pts|0)||(b.q.w|0)-(a.q.w|0));
   $('os').innerHTML=`<div class="count">${html}</div>
-    <div class="ctotal" style="animation-delay:${t/1000}s"><span>${w===me?'You score':esc(S.players[w]?.n)+' scores'}</span><b id="ctot">0</b><span>points</span></div>
-    <table class="tot"><thead><tr><th>Player</th><th>Wins</th><th>Points</th></tr></thead><tbody>${tot.map(({q,i},k)=>`<tr class="${i===w?'w':''}"><td>${k===0&&(q.pts|0)>0?'<span class="crown">♛</span>':''}${i===me?'You':esc(q.n)}</td><td>${q.w|0}</td><td>${q.pts|0}</td></tr>`).join('')}</tbody></table>`;
+    <div class="ctotal" style="animation-delay:${t/1000}s"><span>${w===me?L('You score','Unapata'):esc(S.players[w]?.n)+L(' scores',' anapata')}</span><b id="ctot">0</b><span>${L('points','pointi')}</span></div>
+    <table class="tot"><thead><tr><th>${L('Player','Mchezaji')}</th><th>${L('Wins','Ushindi')}</th><th>${L('Points','Pointi')}</th></tr></thead><tbody>${tot.map(({q,i},k)=>`<tr class="${i===w?'w':''}"><td>${k===0&&(q.pts|0)>0?'<span class="crown">♛</span>':''}${i===me?L('You','Wewe'):esc(q.n)}</td><td>${q.w|0}</td><td>${q.pts|0}</td></tr>`).join('')}</tbody></table>`;
   // each card ticks its value onto the player's subtotal
   $('os').querySelectorAll('.csub').forEach(el=>{const t0=+el.dataset.t,cards=S.players[+el.dataset.i]?.h||[];
     let run=0;cards.forEach((c,j)=>countT.push(setTimeout(()=>{run+=PTS(c);el.textContent=run;sfx('sel')},t0+j*260+150)))});
@@ -914,17 +1059,19 @@ function count(){
 }
 function say2(p,mine,cur){
   const seq=arrange(S,sel);let hint='';
-  if(!p)hint='You’re watching. You join at the next deal.';
+  if(!p)hint=L('You’re watching. You join at the next deal.','Unatazama. Utajiunga kwenye mgao ujao.');
   else if(mine){
-    if(sel.length&&!seq)hint=S.pen?'Only an A stops the penalty'+(S.stack?', or pass it on with a 2, 3 or Joker.':'.'):'Those cards don’t go together on this one.';
-    else if(seq&&isQ(seq[seq.length-1]))hint='A question with no answer: you’ll pick 1.';
-    else if(seq&&seq.length===p.h.length&&isAns(seq[seq.length-1])&&!p.ok)hint='You didn’t say Niko Kadi before this turn: you’ll pick 2.';
-    else if(S.pen)hint='Play an A or pick '+S.pen+'.';
-    else hint='Your turn. Tap cards, then Play.';
-  }else if(S.phase==='play')hint=cur.n+' is playing…';
-  $('jina').innerHTML=`<div>${esc(S.msg)}</div><small>${esc(hint)}</small>`;$('jina').classList.toggle('mine',!!mine);
-  $('play').disabled=!mine||!seq;$('play').textContent=sel.length>1?'Play '+sel.length:'Play';
-  $('pick').disabled=!mine;$('pick').textContent='Pick '+(S.pen||'a card');
+    if(sel.length&&!seq)hint=S.pen?L('Only an A stops the penalty'+(S.stack?', or pass it on with a 2, 3 or Joker.':'.'),'A pekee inazuia adhabu'+(S.stack?', au ipitishe kwa 2, 3 au Joker.':'.')):L('Those cards don’t go together on this one.','Karata hizo haziendani juu ya hii.');
+    else if(seq&&isQ(seq[seq.length-1]))hint=L('A question with no answer: you’ll pick 1.','Swali bila jibu: utachukua 1.');
+    else if(seq&&seq.length===p.h.length&&isAns(seq[seq.length-1])&&!p.ok)hint=L('You didn’t say Niko Kadi before this turn: you’ll pick 2.','Hukusema Niko Kadi kabla ya zamu hii: utachukua 2.');
+    else if(S.pen)hint=L('Play an A or pick '+S.pen+'.','Cheza A au chukua '+S.pen+'.');
+    else hint=L('Your turn. Tap cards, then Play.','Zamu yako. Gusa karata, kisha Cheza.');
+  }else if(S.phase==='play')hint=cur.n+L(' is playing…',' anacheza…');
+  if(p&&hintMsg&&mine)hint=hintMsg;
+  $('jina').innerHTML=`<div>${esc(msgL(S.msg))}</div><small>${esc(hint)}</small>`;$('jina').classList.toggle('mine',!!mine);
+  $('play').disabled=!mine||!seq;$('play').textContent=sel.length>1?L('Play ','Cheza ')+sel.length:L('Play','Cheza');
+  $('pick').disabled=!mine;$('pick').textContent=S.pen?L('Pick ','Chukua ')+S.pen:L('Pick a card','Chukua karata');
+  $('hand').dataset.l=mine?L('Your turn','Zamu yako'):L('Waiting for your turn','Subiri zamu yako');
   $('say').disabled=!p||S.phase!=='play';$('say').setAttribute('aria-pressed',!!p?.said);
 }
 const LAND=()=>matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
@@ -934,7 +1081,7 @@ const buzz=ms=>{try{if(window.KadiNative)KadiNative.vibrate(ms);else navigator.v
 let ytT=0;
 function yourTurn(delay){
   sfx('turn',delay);clearTimeout(ytT);
-  ytT=setTimeout(()=>{if(!S||S.phase!=='play'||S.turn!==seatOf())return;buzz(180);const b=$('yt');b.textContent='Your turn';b.classList.remove('go');void b.offsetWidth;b.classList.add('go')},delay);
+  ytT=setTimeout(()=>{if(!S||S.phase!=='play'||S.turn!==seatOf())return;buzz(180);const b=$('yt');b.textContent=L('Your turn','Zamu yako');b.classList.remove('go');void b.offsetWidth;b.classList.add('go')},delay);
 }
 function pointer(){
   const ptr=$('ptr');if(!S||S.phase!=='play'){ptr.hidden=true;return}
@@ -963,6 +1110,7 @@ function bubble(i,k){
   d.className='bub'+([...EMO[k]].length<=2?' big':'');d.textContent=EMO[k];
   d.style.left=Math.min(Math.max(b.x-mr.left,40),mr.width-40)+'px';d.style.top=Math.max(b.y-mr.top-b.h*.6,24)+'px';
   $('bubs').append(d);sfx('sel');setTimeout(()=>d.remove(),2700);
+  if(k>=6)speak(EMO[k].replace(/[^\p{L}\p{N}\s!]/gu,'').trim());
 }
 function react(k){
   $('emop').hidden=true;$('emo').setAttribute('aria-expanded','false');
@@ -983,10 +1131,10 @@ function hand(p,mine){
   const html=Array.from({length:rows},(_,r)=>{const cs=h.slice(r*per,r*per+per),gap=cs.length>1?Math.min(6,(W-w)/(cs.length-1)-w):0;
     return '<div class="r1">'+cs.map((c,i)=>{const on=sel.includes(c),ok=!mine||on||(sel.length?!!arrange(S,[...sel,c]):fits(S,c));
       const off=i-(cs.length-1)/2,arc=ARENA()&&rows===1&&cs.length>1?`;rotate:${(off*Math.min(4,24/cs.length)).toFixed(1)}deg;translate:0 ${(off*off*Math.min(1.6,10/cs.length)).toFixed(1)}px`:'';
-      return card(c,(on?'sel ':'')+(ok?'':'no'),`data-c="${c}" aria-pressed="${on}" style="margin-left:${i?gap:0}px${arc}"`)}).join('')+'</div>'}).join('');
+      return card(c,(on?'sel ':'')+(ok?'':'no')+(on&&hintSel.includes(c)?' hint':''),`data-c="${c}" aria-pressed="${on}" style="margin-left:${i?gap:0}px${arc}"`)}).join('')+'</div>'}).join('');
   if(html!==handWas)$('hand').innerHTML=handWas=html;
 }
-$('hand').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||!S)return;sfx('sel');const c=b.dataset.c;sel=sel.includes(c)?sel.filter(x=>x!==c):[...sel,c];draw();$('hand').querySelector(`[data-c="${c}"]`)?.focus({preventScroll:true})};
+$('hand').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||!S)return;sfx('sel');hintSel=[];hintMsg='';const c=b.dataset.c;sel=sel.includes(c)?sel.filter(x=>x!==c):[...sel,c];draw();$('hand').querySelector(`[data-c="${c}"]`)?.focus({preventScroll:true})};
 const send=s=>{const c=arrange(S,sel);if(!c)return;sel=[];$('suit').hidden=true;act({t:'play',c,s});if(!host)draw()};
 $('play').onclick=()=>{const c=arrange(S,sel);if(!c)return;if(c[0][0]==='A'&&(!S.pen||c.length>1))$('suit').hidden=false;else send()};
 $('sb').innerHTML=[...SUITS].map(s=>`<button data-s="${s}" class="${'HD'.includes(s)?'r':''}"><svg viewBox="0 0 32 32"><use href="#${s}"/></svg>${SN[s]}</button>`).join('');
@@ -994,17 +1142,201 @@ $('sb').onclick=e=>{const b=e.target.closest('[data-s]');if(b)send(b.dataset.s)}
 $('sx').onclick=()=>$('suit').hidden=true;
 $('pick').onclick=()=>{sel=[];act({t:'pick'})};
 $('say').onclick=()=>{const m=seatOf(),p=S.players[m];if(!p)return;
-  if(m!==S.turn&&(p.said||!finishable(p.h))){$('jina').lastChild.textContent=p.said?'You’ve already said it.':'Not yet: you can’t finish with these cards.';return}
+  if(m!==S.turn&&(p.said||!finishable(p.h))){$('jina').lastChild.textContent=p.said?L('You’ve already said it.','Umeshasema.'):L('Not yet: you can’t finish with these cards.','Bado: huwezi kumaliza na karata hizi.');return}
   act({t:'say'})};
+/* ---------- profile, badges, themes, daily challenge, hints, catches, voice, Swahili ---------- */
+const HATS=['','K','Q','J','*'];
+const prof=()=>{const o=store.get('kadi-me');return{g:0,w:0,streak:0,top:0,best:0,f:0,hat:'',felt:'club',back:'classic',voice:true,badges:{},daily:{},seen:[],...(o&&typeof o==='object'?o:{})}};
+let P=prof();
+const saveP=()=>store.set('kadi-me',P);
+const look=()=>({f:Math.min(5,Math.max(0,P.f|0)),...(HATS.includes(P.hat)&&P.hat?{hat:P.hat}:{})});
+const lookOf=o=>({...(Number.isInteger(o.f)&&o.f>=0&&o.f<6?{f:o.f}:{}),...(HATS.includes(o.hat)&&o.hat?{hat:o.hat}:{})});
+const pface=(q,i)=>face(Number.isInteger(q?.f)?q.f:i,HATS.includes(q?.hat)&&q.hat?q.hat:undefined);
+let gf={id:''};
+const flags=()=>{if(gf.id!==S?.id)gf={id:S?.id,joker:0,cancel:0,picked:0};return gf};
+const thud=n=>{try{if(window.KadiNative&&KadiNative.thud)KadiNative.thud(n);else navigator.vibrate?.(Array.from({length:n*2-1},(_,k)=>k%2?70:90))}catch{}};
+function speak(t){
+  if(opt.mute||P.voice===false||!t)return;
+  try{if(window.KadiNative&&KadiNative.speak){KadiNative.speak(t);return}
+    const u=new SpeechSynthesisUtterance(t);u.lang=opt.lang==='sw'?'sw-KE':'en-KE';u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}
+}
+// [id, icon, English name, Swahili name, English how, Swahili how]
+const BADGES=[
+ ['first','🏆','First win','Ushindi wa kwanza','Win a game','Shinda mchezo'],
+ ['streak3','🔥','Hat-trick','Mara tatu','Win 3 games in a row','Shinda michezo 3 mfululizo'],
+ ['streak5','⚡','On fire','Moto!','Win 5 games in a row','Shinda michezo 5 mfululizo'],
+ ['joker','🃏','Joker’s wild','Joker mkononi','Win a game in which you played a Joker','Shinda mchezo ambao ulicheza Joker'],
+ ['shield','🛡️','Shield','Ngao','Cancel 3 penalties in one game','Futa adhabu 3 katika mchezo mmoja'],
+ ['haul','💰','Big haul','Mavuno makubwa','Score 100 points or more in one game','Pata pointi 100 au zaidi katika mchezo mmoja'],
+ ['eye','👀','Sharp eye','Jicho kali','Catch someone who didn’t say Niko Kadi','Mkamate mtu ambaye hakusema Niko Kadi'],
+ ['clean','✨','Clean sweep','Safi kabisa','Win without picking a single card','Shinda bila kuchukua karata hata moja'],
+ ['shark','🦈','Shark','Papa','Beat the Sharp computer players','Washinde wachezaji wa kompyuta wajanja'],
+ ['daily','📅','Daily champ','Bingwa wa leo','Win a daily challenge','Shinda changamoto ya leo'],
+ ['king','👑','Table king','Mfalme wa meza','Win a room game against friends','Shinda mchezo wa chumba dhidi ya marafiki'],
+ ['vet','🎖️','Regular','Mzoefu','Play 25 games','Cheza michezo 25']];
+const bName=b=>L(b[2],b[3]);
+let toastQ=[],toastOn=false;
+function toast(icon,title,sub){toastQ.push([icon,title,sub]);if(!toastOn)nextToast()}
+function nextToast(){const x=toastQ.shift();if(!x){toastOn=false;$('toast').innerHTML='';return}toastOn=true;
+  $('toast').innerHTML=`<div><b>${x[0]}</b><span>${esc(x[1])}<small>${esc(x[2])}</small></span></div>`;setTimeout(nextToast,3300)}
+function award(id){
+  if(P.badges[id])return;const b=BADGES.find(x=>x[0]===id);if(!b)return;
+  P.badges[id]=Date.now();saveP();toast(b[1],L('Badge earned: ','Beji mpya: ')+bName(b),L(b[4],b[5]));sfx('shout',300);
+}
+// [id, English, Swahili, wins needed, colours or filter]
+const FELTS=[['club','Club green','Kijani',0,'#2a6b4d','#1b5038','#113a28','#0c2c1e'],['wine','Wine','Mvinyo',3,'#7a2f3e','#5a1f2d','#3e1420','#2a0c15'],
+  ['navy','Midnight','Usiku',8,'#2b4a72','#1d3555','#13243d','#0c1829'],['slate','Charcoal','Mkaa',15,'#4f5552','#3a3e3c','#282b2a','#1a1c1b']];
+const BACKS=[['classic','Classic','Asili',0,'none'],['crimson','Crimson','Nyekundu',2,'hue-rotate(140deg) saturate(1.2)'],['emerald','Emerald','Zumaridi',6,'hue-rotate(-95deg)'],
+  ['onyx','Onyx','Jiwe jeusi',12,'grayscale(1) brightness(.8) contrast(1.15)'],['gold','Gold','Dhahabu',20,'sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(1.05)']];
+function theme(){
+  const f=FELTS.find(x=>x[0]===P.felt&&x[3]<=P.w)||FELTS[0],b=BACKS.find(x=>x[0]===P.back&&x[3]<=P.w)||BACKS[0],r=document.documentElement.style;
+  [4,5,6,7].forEach((k,j)=>r.setProperty('--f'+(j+1),f[k]));r.setProperty('--bf',b[4]);
+}
+function profRec(){
+  if(!S.id||!(S.win>=0)||!Array.isArray(P.seen))return;const m=seatOf(),mine=S.players[m];if(!mine||P.seen.includes(S.id))return;
+  P.seen=[S.id,...P.seen].slice(0,60);
+  const won=S.win===m,f=flags(),r=S.round|0,before=P.w|0;
+  P.g=(P.g|0)+1;if(won){P.w=before+1;P.streak=(P.streak|0)+1;P.top=Math.max(P.top|0,P.streak);P.best=Math.max(P.best|0,r)}else P.streak=0;
+  if(S.daily){const d=P.daily&&P.daily.d===S.daily?P.daily:{d:S.daily,best:0,tries:0,won:0};d.tries++;if(won){d.won++;d.best=Math.max(d.best,r)}P.daily=d}
+  saveP();
+  if(won){award('first');if(P.streak>=3)award('streak3');if(P.streak>=5)award('streak5');if(f.joker)award('joker');if(r>=100)award('haul');if(!f.picked)award('clean');
+    if(!T&&S.lvl==='sharp')award('shark');if(S.daily)award('daily');if(T&&S.players.filter(q=>!q.b).length>=2)award('king')}
+  if(f.cancel>=3)award('shield');if(P.g>=25)award('vet');
+  if(won)[...FELTS,...BACKS].forEach(t=>{if(t[3]>before&&t[3]<=P.w)toast('🎨',L('Unlocked: ','Umefungua: ')+L(t[1],t[2]),L('Choose it in your profile','Ichague kwenye wasifu wako'))});
+}
+function showProf(){
+  $('pav').innerHTML=[0,1,2,3,4,5].map(i=>`<button data-f="${i}" aria-pressed="${(P.f|0)===i}" aria-label="${L('Face','Uso')} ${i+1}">${face(i,P.hat||undefined)}</button>`).join('');
+  $('phat').innerHTML=HATS.map(h=>`<button data-h="${h}" aria-pressed="${(P.hat||'')===h}">${h===''?L('None','Hakuna'):h==='*'?'🃏':h==='J'?'🎩':'👑 '+h}</button>`).join('');
+  const pct=P.g?Math.round(P.w*100/P.g):0;
+  $('pst').innerHTML=`<span><b>${P.g|0}</b>${L('games','michezo')}</span><span><b>${P.w|0}</b>${L('wins','ushindi')} · ${pct}%</span><span><b>${P.top|0}</b>${L('best streak','mfululizo bora')}</span><span><b>${P.best|0}</b>${L('best game','mchezo bora')}</span>`;
+  $('pbg').innerHTML=BADGES.map(b=>`<div class="${P.badges[b[0]]?'':'off'}"><b>${b[1]}</b><span><strong>${esc(bName(b))}</strong><small>${esc(L(b[4],b[5]))}</small></span></div>`).join('');
+  const opts=(list,cur,key)=>list.map(t=>{const lock=t[3]>(P.w|0);
+    return `<button data-${key}="${t[0]}" aria-pressed="${cur===t[0]}" ${lock?'disabled':''}>${key==='t'?`<i style="background:radial-gradient(ellipse at 50% 40%,${t[4]},${t[6]})"></i>`:`<i class="cb" style="filter:${t[4]}"></i>`}${esc(L(t[1],t[2]))}${lock?`<small>🔒 ${L(t[3]+' wins','ushindi '+t[3])}</small>`:''}</button>`}).join('');
+  $('pfelt').innerHTML=opts(FELTS,P.felt,'t');$('pback').innerHTML=opts(BACKS,P.back,'k');
+  $('pvoice').checked=P.voice!==false;$('prof').hidden=false;
+}
+$('pav').onclick=e=>{const b=e.target.closest('[data-f]');if(b){P.f=+b.dataset.f;saveP();showProf();homeMe()}};
+$('phat').onclick=e=>{const b=e.target.closest('[data-h]');if(b){P.hat=b.dataset.h;saveP();showProf();homeMe()}};
+$('pfelt').onclick=e=>{const b=e.target.closest('[data-t]');if(b){P.felt=b.dataset.t;saveP();theme();showProf()}};
+$('pback').onclick=e=>{const b=e.target.closest('[data-k]');if(b){P.back=b.dataset.k;saveP();theme();showProf()}};
+$('pvoice').onchange=()=>{P.voice=$('pvoice').checked;saveP();if(P.voice)speak('Niko Kadi!')};
+$('px').onclick=()=>$('prof').hidden=true;
+$('profb').onclick=showProf;
+function homeMe(){
+  $('pfa').innerHTML=pface(look(),0);$('pfn').textContent=myName();const n=Object.keys(P.badges||{}).length;
+  $('pfs').textContent=L(`${P.w|0} wins · ${n} of ${BADGES.length} badges · face and table colours`,`ushindi ${P.w|0} · beji ${n} kati ya ${BADGES.length} · uso na rangi za meza`);dailySub();
+}
+/* the daily challenge: the same deal on every phone, seeded by today's date */
+const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const seedOf=k=>([...String(k)].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),-2128831035)>>>0)||1;
+function dailySub(){
+  const d=P.daily&&P.daily.d===dkey()?P.daily:null;
+  $('dsub').textContent=d?L(`Today: best ${d.best} points · ${d.tries} ${d.tries===1?'try':'tries'}`,`Leo: bora pointi ${d.best} · majaribio ${d.tries}`)
+    :L('A new deal every day, the same cards on every phone. Win with the most points.','Mgao mpya kila siku, karata zile zile kwenye kila simu. Shinda kwa pointi nyingi.');
+}
+$('daily').onclick=()=>{host=true;T=null;const n=myName(),k=dkey();S=newGame([{n,...look()},...botSeats(3,[n])],{deal:5,stack:false,lvl:'normal',seed:seedOf(k)});S.daily=k;begin();pub()};
+/* hints: up to 3 a game, showing what a good player would put down */
+let hintSel=[],hintMsg='',hintUse={id:'',n:0};
+const hintLeft=()=>S&&hintUse.id===S.id?Math.max(0,3-hintUse.n):3;
+$('hint').onclick=()=>{
+  if(!S||S.phase!=='play'||S.turn!==seatOf()||hintLeft()<=0)return;
+  if(hintUse.id!==S.id)hintUse={id:S.id,n:0};hintUse.n++;
+  const mv=botMove({...S,lvl:'normal'});sfx('sel');
+  if(mv.t==='play'){sel=[...mv.c];hintSel=[...mv.c];hintMsg=L('Try these, then tap Play.','Jaribu hizi, kisha guse Cheza.')}
+  else{sel=[];hintSel=[];hintMsg=S.pen?L('Nothing stops this penalty: pick.','Hakuna kinachozuia adhabu hii: chukua.'):L('No card fits: pick a card.','Hakuna karata inayofaa: chukua karata.')}
+  handWas='';draw();
+};
+/* catching: tap Catch! by a seat; the computer players also watch for it */
+$('opp').onclick=e=>{const b=e.target.closest('[data-w]');if(!b||!S||S.phase!=='play'||now()-catchT<1500)return;catchT=now();act({t:'catch',who:+b.dataset.w});if(!host)draw()};
+const tried={};
+function botCatch(){
+  if(!host||!S||S.phase!=='play')return;
+  const bots=S.players.map((q,i)=>i).filter(i=>S.players[i].b===1);if(!bots.length)return;
+  S.players.forEach((q,i)=>{
+    if(q.b||q.said||q.h.length>2||!finishable(q.h))return;
+    const k=S.id+':'+i+':'+q.h.join();if(tried[k])return;tried[k]=1;
+    const lv=S.lvl;if(Math.random()>(lv==='easy'?.3:lv==='sharp'?.9:.6))return;
+    const id=S.id,hand=q.h.join(),wait=(lv==='sharp'?1800:lv==='easy'?4500:2800)+Math.random()*2500;
+    setTimeout(()=>{if(!host||!S||S.id!==id||S.phase!=='play')return;const q2=S.players[i];if(!q2||q2.said||q2.h.join()!==hand)return;
+      const by=bots[Math.floor(Math.random()*bots.length)];if(apply(S,by,{t:'catch',who:i})){pub();setTimeout(()=>bubble(by,0),500)}},wait);
+  });
+}
+/* the winning moment: the last cards land again in slow motion, then the count */
+function replay(done){
+  const w=S.win,m=seatOf(),cs=S.pile.slice(-Math.max(1,Math.min(S.lastN||1,6))),el=$('win');
+  if(still()){done();return}
+  let fin=false,tm=0;const end=()=>{if(fin)return;fin=true;clearTimeout(tm);el.hidden=true;el.innerHTML='';done()};
+  const d=(cs.length*.45+.35).toFixed(2);
+  el.innerHTML=`<div class="wf" style="--d:${d}s"></div><div class="wsp">${Array.from({length:16},(_,k)=>`<i style="--a:${k*22.5}deg;--d:${d}s"></i>`).join('')}</div><div class="wc">${cs.map((c,k)=>`<div class="card" style="animation-delay:${(k*.45).toFixed(2)}s"><img src="cards/${IMG(c)}.png" alt="${cname(c)}"></div>`).join('')}</div><p style="animation-delay:${d}s">${w===m?L('You win!','Umeshinda!'):esc(S.players[w]?.n)+L(' wins!',' ameshinda!')}</p><small>${L('Tap to see the count','Gusa kuona hesabu')}</small>`;
+  el.hidden=false;el.onclick=end;cs.forEach((c,k)=>sfx('place',k*450+500));
+  tm=setTimeout(end,cs.length*450+2700);
+}
+/* Swahili */
+const LV=[['easy','Easy','Rahisi'],['normal','Normal','Kawaida'],['sharp','Sharp','Mjanja']];
+function lvlChips(id,v,fn){$(id).innerHTML=LV.map(([k,en,sw])=>`<button data-v="${k}" aria-pressed="${k===v}">${L(en,sw)}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('[data-v]');if(b)fn(b.dataset.v)}}
+const SNW={H:'kopa',S:'jembe',D:'almasi',C:'maua'};
+const SNL=s=>opt.lang==='sw'?SNW[s]:SN[s];
+const swS=su=>SNW[{hearts:'H',spades:'S',diamonds:'D',flowers:'C'}[su]]||su;
+const cardSw=t=>t==='a Joker'?'Joker':t.replace(/^(\w+) of (hearts|spades|diamonds|flowers)$/,(_,r,su)=>r+' ya '+swS(su));
+const MSW=[
+ [/^(.+) caught (.+) without Niko Kadi\. .+ picks (\d+)\.$/,(a,b,n)=>`${a} amemkamata ${b} bila Niko Kadi. ${b} anachukua ${n}.`],
+ [/^(.+) called out (.+) wrongly and picks (\d+)\.$/,(a,b,n)=>`${a} amemkamata ${b} kimakosa, anachukua ${n}.`],
+ [/^Cards dealt\. (.+) starts\.$/,a=>`Karata zimegawanywa. ${a} anaanza.`],
+ [/^(.+) ran out of time and picked (\d+) cards?\.$/,(a,n)=>`Muda wa ${a} umeisha; amechukua ${n}.`],
+ [/^(.+) wins and scores (\d+) points?\.$/,(a,n)=>`${a} ameshinda na kupata pointi ${n}.`],
+ [/^(.+) forgot to say Niko Kadi and picked 2\.$/,a=>`${a} alisahau kusema Niko Kadi; amechukua 2.`],
+ [/^(.+) had no answer and picked 1\.$/,a=>`${a} hakuwa na jibu; amechukua 1.`],
+ [/^(.+) cancelled the penalty\.$/,a=>`${a} amefuta adhabu.`],
+ [/^(.+) changed the game to (\w+)\.$/,(a,su)=>`${a} amebadilisha mchezo uwe ${swS(su)}.`],
+ [/^(.+) kicked it back\.$/,a=>`${a} ameirudisha nyuma.`],
+ [/^(.+) played (\d+) Ks\. They cancel out\.$/,(a,n)=>`${a} amecheza K ${n}. Zinafutana.`],
+ [/^(.+) jumped a player\.$/,a=>`${a} amemruka mchezaji mmoja.`],
+ [/^(.+) jumped (\d+) players\.$/,(a,n)=>`${a} amewaruka wachezaji ${n}.`],
+ [/^(.+) played (\d+) cards\.$/,(a,n)=>`${a} amecheza karata ${n}.`],
+ [/^(.+) played (.+)\.$/,(a,c)=>`${a} amecheza ${cardSw(c)}.`],
+ [/^(.+) picked (\d+) cards?\.$/,(a,n)=>`${a} amechukua ${n}.`]];
+function msgL(m){
+  if(opt.lang!=='sw'||!m)return m;
+  let tail='';const T1=' Can’t finish on that, so they picked 1.';
+  if(m.endsWith(T1)){m=m.slice(0,-T1.length);tail=' Hawezi kumalizia hapo, kwa hiyo amechukua 1.'}
+  for(const[re,f]of MSW){const x=m.match(re);if(x)return f(...x.slice(1))+tail}
+  return m+tail;
+}
+const SW={'The Kenyan card game':'Mchezo wa karata wa Kenya','2 to 6 players':'Wachezaji 2 hadi 6','Play the computer':'Cheza na kompyuta','Your name':'Jina lako',
+ 'Computer players':'Wachezaji wa kompyuta','Cards each at the start':'Karata za kila mmoja mwanzoni','Computer skill':'Ujuzi wa kompyuta',
+ 'Allow passing a penalty on with another 2, 3 or Joker':'Ruhusu kupitisha adhabu kwa 2, 3 au Joker nyingine','Deal the cards':'Gawa karata',
+ 'Continue last game':'Endelea na mchezo uliopita','Daily challenge':'Changamoto ya leo','Play friends':'Cheza na marafiki','Same Wi-Fi':'Wi-Fi moja','Online':'Mtandaoni',
+ 'Open a room':'Fungua chumba','Rooms nearby':'Vyumba vilivyo karibu','Have a code?':'Una msimbo?','Join room':'Ingia chumbani','How to play':'Jinsi ya kucheza',
+ 'Leaderboard':'Ubao wa washindi','Room code':'Msimbo wa chumba','At the table':'Mezani','Add computer players':'Ongeza wachezaji wa kompyuta','Leave room':'Toka chumbani',
+ 'Rules':'Sheria','Leave':'Toka','Change the game to':'Badilisha mchezo uwe','Cancel':'Ghairi','All time':'Wakati wote','Recent games':'Michezo ya karibuni',
+ 'Games finished on this phone. Ranked by points, then wins.':'Michezo iliyokamilika kwenye simu hii. Imepangwa kwa pointi, kisha ushindi.','Close':'Funga',
+ 'Your profile':'Wasifu wako','Face':'Uso','Hat':'Kofia','Badges':'Beji','Table':'Meza','Card backs':'Migongo ya karata','Say reactions out loud':'Sema miitikio kwa sauti',
+ 'Done':'Sawa','Got it':'Nimeelewa'};
+const tN=new Map();
+function i18n(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  for(let n;(n=w.nextNode());){
+    const pe=n.parentElement;if(!pe||pe.closest('script,style,.rl,#os,#bl,#rooms,#seats,#opp,#jina,#info,#pile,#deck,#me,#emop,#bubs,#toast,#win,#pst,#pbg,#pfelt,#pback,#phat,#dsub,#pfs,#pfn,#op,#oerr,#lt,#lm,#lc,#gt,#ot,#start,#again,#pick,#play,#hn,#watch,#bclr,#yt,#shout,#cb,#cd,#cl,#ll,#lb,#sb'))continue;
+    const t=n.nodeValue.trim();if(!t)continue;if(!tN.has(n))tN.set(n,t);
+    const en=tN.get(n),to=opt.lang==='sw'?(SW[en]||en):en;if(t!==to)n.nodeValue=n.nodeValue.replace(t,to);
+  }
+  $('nm').placeholder=L('Player','Mchezaji');
+  document.querySelectorAll('.rl').forEach(e=>e.hidden=!e.classList.contains(opt.lang==='sw'?'sw':'en'));
+  document.documentElement.lang=opt.lang==='sw'?'sw':'en';
+  $('sb').innerHTML=[...SUITS].map(s=>`<button data-s="${s}" class="${'HD'.includes(s)?'r':''}"><svg viewBox="0 0 32 32"><use href="#${s}"/></svg>${SNL(s)}</button>`).join('');
+}
+$('lang').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;opt.lang=b.dataset.l;menu();i18n();handWas='';if(S)draw()};
+i18n();theme();
 $('quit').onclick=$('oq').onclick=$('lv').onclick=leave;
 $('how').onclick=$('how2').onclick=()=>$('rules').hidden=false;
 $('rx').onclick=()=>$('rules').hidden=true;
 $('snd').onclick=()=>{opt.mute=!opt.mute;menu();sndBtn()};sndBtn();viewBtn();
-addEventListener('keydown',e=>{if(e.key==='Escape')$('rules').hidden=$('suit').hidden=$('board').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('rules').hidden=$('suit').hidden=$('board').hidden=$('prof').hidden=true});
 function chips(id,ns,v,fn){$(id).innerHTML=ns.map(n=>`<button data-n="${n}" aria-pressed="${n===v}">${n}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('[data-n]');if(b)fn(+b.dataset.n)}}
 function menu(){
   [...$('mode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===(opt.mode||'wifi')));
-  $('op').textContent=opt.mode==='online'?'Play friends anywhere over the internet. Open a room and send them the 4-letter code, or type the code they sent you.':'Open a room, or join one a friend opened on the same Wi-Fi or hotspot. Up to 6 people.';
+  $('op').textContent=opt.mode==='online'?L('Play friends anywhere over the internet. Open a room and send them the 4-letter code, or type the code they sent you.','Cheza na marafiki popote kupitia intaneti. Fungua chumba na uwatumie msimbo wa herufi 4, au andika msimbo waliokutumia.'):L('Open a room, or join one a friend opened on the same Wi-Fi or hotspot. Up to 6 people.','Fungua chumba, au ingia kilichofunguliwa na rafiki kwenye Wi-Fi au hotspot moja. Hadi watu 6.');
+  lvlChips('cl',opt.lvl,v=>{opt.lvl=v;menu()});[...$('lang').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===(opt.lang||'en')));homeMe();
   $('near').hidden=opt.mode==='online';rooms();
   chips('cb',[1,2,3,4,5],opt.bots,n=>{opt.bots=n;menu()});chips('cd',[3,4,5,6,7],opt.deal,n=>{opt.deal=n;menu()});
   store.set('kadi-opt',{...opt,name:$('nm').value,stack:$('stk').checked});
