@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="felt">#0F2A4A</color>
+    <color name="felt_deep">#08162A</color>
+    <color name="gold">#E6B84F</color>
+
+    <style name="KadiTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/felt</item>
+        <item name="android:colorPrimaryDark">@color/felt_deep</item>
+        <item name="android:colorAccent">@color/gold</item>
+        <item name="android:statusBarColor">@color/felt_deep</item>
+        <item name="android:navigationBarColor">@color/felt_deep</item>
+        <item name="android:windowBackground">@color/felt_deep</item>
+    </style>
+</resources>
