@@ -72,6 +72,14 @@ input[type=text]:focus{outline:none;border-color:var(--gold);background:#ffffff1
 #seats{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 #seats li{display:flex;align-items:center;gap:12px;background:#ffffff0a;border:1px solid #ffffff14;border-radius:12px;padding:6px 12px;font-weight:500}
 #seats svg{width:40px;border-radius:50%;background:#0b1f38;box-shadow:0 0 0 2px var(--line)}
+#rooms{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#rooms li{display:flex;align-items:center;gap:12px;background:#ffffff0a;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px}
+#rooms li>div{flex:1;line-height:1.25}#rooms b{font:700 20px/1.1 var(--serif);letter-spacing:.18em;color:var(--gold2)}
+#rooms small{display:block;color:var(--muted);font-size:13px}#rooms button{min-height:42px;padding:4px 18px}
+#rooms .none{background:none;border-style:dashed;color:var(--muted);font-size:14px;padding:12px 14px}
+#rooms .none::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--gold);flex:none;animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{50%{opacity:.25;transform:scale(.6)}}
+.lm{display:inline-block;justify-self:start;padding:2px 12px;border-radius:99px;border:1px solid var(--line);color:var(--gold2);font-size:13px;font-weight:600}
 .big{font:700 60px/1 var(--serif);color:var(--gold2);letter-spacing:.22em;text-shadow:0 2px 0 #0009}
 </style>
 <main id="home">
@@ -88,16 +96,18 @@ input[type=text]:focus{outline:none;border-color:var(--gold);background:#ffffff1
       <button id="cont" hidden>Continue last game</button>
     </section>
     <section>
-      <h2 id="oh">Play friends online</h2>
-      <p id="op">Open a room, then give your friends the 4-letter code. Up to 6 people.</p>
+      <h2>Play friends</h2>
+      <div class="chips" id="mode"><button data-m="wifi">Same Wi-Fi</button><button data-m="online">Online</button></div>
+      <p id="op"></p>
       <button class="go" id="make">Open a room</button>
+      <div id="near"><span class="lab">Rooms nearby</span><ul id="rooms" aria-live="polite"></ul></div>
       <div><label for="code">Have a code?</label><div class="row"><input type="text" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"><button id="join">Join room</button></div></div>
       <p id="oerr" role="status"></p>
       <button class="dim" id="how">How to play</button>
     </section>
   </div>
   <div class="set" id="lobby" hidden>
-    <section><h2>Room code</h2><div class="big" id="lc"></div><p id="lt"></p><claude-share></claude-share></section>
+    <section><h2>Room code</h2><div class="big" id="lc"></div><p id="lm" class="lm"></p><p id="lt"></p></section>
     <section><h2>At the table</h2><ul id="seats"></ul>
       <div id="hostset"><span class="lab">Add computer players</span><div class="chips" id="lb"></div></div>
       <button class="go" id="start">Start the game</button><button class="dim" id="lv">Leave room</button></section>
@@ -469,22 +479,123 @@ $('solo').onclick=()=>{host=true;T=null;const n=myName();S=newGame([{n},...botSe
 $('cont').onclick=()=>{S=store.get('kadi-solo');if(!S)return;host=true;T=null;begin();draw();plan()};
 function begin(){sel=[];dlv=-1;shoutI=S?.shout?.i||0;drawn=''}
 
-/* rooms: the opener's page runs the game and shares its state; everyone else sends their moves */
-const roomP=LAN?null:Promise.resolve(window.claude?.use?.('room')).catch(()=>null);
-async function openRoom(c){
-  if(LAN)return lanRoom(c);
-  const r=await Promise.race([roomP,new Promise(f=>setTimeout(f,15000,null))]);
-  if(!r)throw 0;
-  return r.join('kadi-'+c.toLowerCase());
+/* rooms: the opener's page runs the game and shares its state; everyone else sends their moves.
+   Same Wi-Fi: the room lives on the opener's phone and other phones find it by its beacon.
+   Online: everyone's state travels through a public message server. */
+let rmode='wifi',nearby=[];
+const baseOf=r=>r.ip&&/^\d{1,3}(\.\d{1,3}){3}$/.test(r.ip)&&r.port>0&&r.port<65536?`http://${r.ip}:${r.port|0}/`:'';
+async function scan(){
+  try{const d=await(await fetch('lan',{cache:'no-store'})).json();nearby=(Array.isArray(d.rooms)?d.rooms:[]).filter(r=>r&&/^[A-Z]{4}$/.test(r.code))}catch{nearby=[]}
+  rooms();return nearby;
 }
-function lanRoom(c){
+function rooms(){
+  if(!$('rooms'))return;
+  const seen=new Set(),list=nearby.filter(r=>!seen.has(r.code)&&seen.add(r.code));
+  const html=list.length?list.map(r=>{const n=r.people|0;return `<li><div><b>${r.code}</b><small>${esc(r.host||'Someone')} · ${n} ${n===1?'person':'people'} · ${r.phase==='play'?'playing now':'waiting to start'}${r.ip?'':' · this phone'}</small></div><button class="go" data-code="${r.code}">Join</button></li>`}).join('')
+    :'<li class="none">Looking for rooms on this Wi-Fi…</li>';
+  if($('rooms').innerHTML!==html)$('rooms').innerHTML=html;
+}
+setInterval(()=>{if(LAN&&opt.mode!=='online'&&!$('menu').hidden&&!$('home').hidden)scan()},1500);
+async function openRoom(c,opening){
+  if(rmode==='online')return onlineRoom(c);
+  if(opening)return lanRoom(c,'');
+  const r=(await scan()).find(x=>x.code===c);
+  if(!r)throw'nf';
+  return lanRoom(c,baseOf(r));
+}
+function lanRoom(c,base){
   const key=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);let mine={},list=[],fns=[],live=true;
-  const sync=async leave=>{const r=await fetch('sync',{method:'POST',body:JSON.stringify({room:c,key,presence:mine,leave})});if(!r.ok)throw 0;list=(await r.json()).peers;if(live)fns.forEach(f=>f({peers:list}))};
+  const sync=async leave=>{const r=await fetch(base+'sync',{method:'POST',body:JSON.stringify({room:c,key,presence:mine,leave})});if(!r.ok)throw 0;list=(await r.json()).peers;if(live)fns.forEach(f=>f({peers:list}))};
   const loop=async()=>{if(!live)return;try{await sync()}catch{}setTimeout(loop,350)};
   return sync().then(()=>{loop();return{presence(p){mine={...mine,...p};for(const k in mine)if(mine[k]===null)delete mine[k];return Promise.resolve()},peers:()=>list,onPeers(f){fns.push(f)},leave(){live=false;return sync(true).catch(()=>{})}}});
 }
+/* online rooms: everyone's presence travels through a public MQTT broker, one retained message per player */
+const BROKER='wss://broker.emqx.io:8084/mqtt';
+function onlineRoom(c){
+  const id=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6),base='nikokadi/v1/rooms/'+c+'/',topic=base+id;
+  const te=new TextEncoder(),td=new TextDecoder();
+  let mine={},list=new Map(),fns=[],closers=[],ws=null,live=true,buf=new Uint8Array(0),hb=0,ping=0,sweep=0,tries=0,sent='';
+  const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
+  const len=n=>{const o=[];do{let d=n%128;n=Math.floor(n/128);if(n)d|=128;o.push(d)}while(n);return o};
+  const pkt=(h,body)=>new Uint8Array([h,...len(body.length),...body]);
+  const send=u=>{if(ws&&ws.readyState===1)ws.send(u)};
+  const publish=(retain)=>{const body=te.encode(JSON.stringify(mine));const t=str(topic);
+    const out=new Uint8Array(1+len(t.length+body.length).length+t.length+body.length);
+    const head=[0x30|(retain?1:0),...len(t.length+body.length),...t];out.set(head);out.set(body,head.length);send(out)};
+  const clear=()=>send(pkt(0x31,[...str(topic)]));
+  const tell=()=>fns.forEach(f=>f({peers:peers()}));
+  function peers(){
+    const t=Date.now(),out=[{peer:id,sameTab:true,presence:mine}];
+    for(const[k,v]of list){if(t-v.seen>7000)list.delete(k);else out.push({peer:k,sameTab:false,presence:v.p})}
+    return out;
+  }
+  function onPacket(type,flags,b){
+    if(type===3){const tl=(b[0]<<8)|b[1],tp=td.decode(b.subarray(2,2+tl));let o=2+tl;if(flags&6)o+=2;
+      const peer=tp.slice(base.length);if(!tp.startsWith(base)||!peer||peer===id||peer.includes('/'))return;
+      const body=b.subarray(o);
+      if(!body.length){list.delete(peer);tell();return}
+      try{const p=JSON.parse(td.decode(body));if(p&&typeof p==='object'){list.set(peer,{p,seen:Date.now()});tell()}}catch{}
+    }
+  }
+  function read(chunk){
+    const all=new Uint8Array(buf.length+chunk.length);all.set(buf);all.set(chunk,buf.length);buf=all;
+    for(;;){
+      if(buf.length<2)return;
+      let n=0,m=1,i=1,d;
+      do{if(i>=buf.length)return;d=buf[i++];n+=(d&127)*m;m*=128}while(d&128);
+      if(buf.length<i+n)return;
+      onPacket(buf[0]>>4,buf[0]&15,buf.subarray(i,i+n));
+      buf=buf.slice(i+n);
+    }
+  }
+  function connect(){
+    return new Promise((ok,no)=>{
+      let done=false;const fail=e=>{if(!done){done=true;no(e)}};
+      try{ws=new WebSocket(BROKER,['mqtt'])}catch(e){return fail(e)}
+      ws.binaryType='arraybuffer';buf=new Uint8Array(0);
+      const timer=setTimeout(()=>{fail(new Error('timeout'));try{ws.close()}catch{}},12000);
+      ws.onopen=()=>{
+        // CONNECT: clean session, 30 s keep-alive, a will that clears this player's message if the line drops
+        const body=[...str('MQTT'),4,0x02|0x04|0x20,0,30,...str('kadi-'+id),...str(topic),0,0];
+        ws.send(pkt(0x10,body));
+      };
+      ws.onmessage=e=>{
+        const u=new Uint8Array(e.data);
+        if(!done&&u[0]>>4===2){
+          if(u[3]!==0)return fail(new Error('refused'));
+          ws.send(pkt(0x82,[0,1,...str(base+'+'),0]));
+          done=true;clearTimeout(timer);tries=0;ok();
+          if(sent)publish(true);
+        }
+        read(u);
+      };
+      ws.onclose=()=>{clearTimeout(timer);fail(new Error('closed'));if(done&&live)retry()};
+      ws.onerror=()=>{};
+    });
+  }
+  function retry(){
+    if(!live)return;
+    if(++tries>4){live=false;stop();closers.forEach(f=>f());return}
+    setTimeout(()=>connect().catch(()=>retry()),800*tries);
+  }
+  function stop(){clearInterval(hb);clearInterval(ping);clearInterval(sweep)}
+  return connect().then(()=>{
+    // say we're still here every 2 s; anyone silent for 7 s has gone
+    hb=setInterval(()=>{if(sent)publish(true)},2000);
+    ping=setInterval(()=>send(new Uint8Array([0xC0,0])),20000);
+    sweep=setInterval(()=>{const n=list.size;peers();if(list.size!==n)tell()},1000);
+    return{
+      presence(p){mine={...mine,...p};for(const k in mine)if(mine[k]===null)delete mine[k];sent=JSON.stringify(mine);publish(true);tell();return Promise.resolve()},
+      peers,
+      onPeers(f,close){fns.push(f);if(close)closers.push(close)},
+      leave(){live=false;stop();try{clear();send(new Uint8Array([0xE0,0]));ws.close()}catch{}return Promise.resolve()}
+    };
+  });
+}
+
 async function enter(c,opening){
-  $('oerr').textContent='Connecting…';$('make').disabled=$('join').disabled=true;
+  rmode=opt.mode==='online'?'online':'wifi';
+  $('oerr').textContent=rmode==='online'?'Connecting to the online server…':'Connecting…';$('make').disabled=$('join').disabled=true;
   try{
     T=await openRoom(c);code=c;host=opening;acts=[];ai=0;seen={};gone={};me=null;hostSeen=now();S=null;begin();
     if(opening)S={phase:'lobby',term:1,n:1,bots:0,deal:opt.deal,stack:$('stk').checked,players:[]};
@@ -492,7 +603,9 @@ async function enter(c,opening){
     T.onPeers(()=>peers(),()=>lost('The connection to the room ended.'));
     clearInterval(tick);tick=setInterval(peers,1000);
     $('oerr').textContent='';draw();
-  }catch{T=null;$('oerr').textContent=LAN?'Can’t reach the computer running the game. Check you’re on the same Wi-Fi.':'Couldn’t connect. Online rooms need you to be signed in to Claude and invited to this page. You can still play the computer.'}
+  }catch(e){T=null;$('oerr').textContent=rmode==='online'?'Couldn’t reach the online server. Check your internet connection and try again.'
+    :e==='nf'?'No room with that code on this Wi-Fi. Check both phones are on the same Wi-Fi, or choose Online.'
+    :'Can’t reach that phone. Check you’re both on the same Wi-Fi.'}
   $('make').disabled=$('join').disabled=false;
 }
 function lost(t){leave();$('oerr').textContent=t}
@@ -503,6 +616,8 @@ function leave(){
 $('make').onclick=()=>enter(Array.from({length:4},()=>'ABCDEFGHJKMNPRSTUVWXYZ'[Math.floor(Math.random()*22)]).join(''),true);
 $('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();/^[A-Z]{4}$/.test(c)?enter(c,false):$('oerr').textContent='The code is 4 letters.'};
 $('code').onkeydown=e=>{if(e.key==='Enter')$('join').click()};
+$('rooms').onclick=e=>{const b=e.target.closest('[data-code]');if(b&&!$('join').disabled)enter(b.dataset.code,false)};
+$('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;opt.mode=b.dataset.m;menu();$('oerr').textContent='';if(opt.mode==='wifi')scan()};
 
 const okState=g=>g&&typeof g==='object'&&Array.isArray(g.players)&&g.players.length<=6&&(g.phase==='lobby'||(Array.isArray(g.pile)&&g.pile.length&&g.pile.every(c=>DECK.includes(c))&&Array.isArray(g.deck)&&g.players.every(p=>Array.isArray(p.h)&&p.h.every(c=>DECK.includes(c)))));
 function peers(){
@@ -558,10 +673,11 @@ $('again').onclick=()=>{if(!deal()){S.phase='lobby';S.players=[];pub();peers()}}
 
 /* ---------- screen ---------- */
 function draw(){
-  if(!S){prev=null;show(T?'lobby':'menu');$('cont').hidden=!store.get('kadi-solo');if(T){$('lc').textContent=code;$('lt').textContent='Looking for the room…';$('seats').innerHTML='';$('start').hidden=$('hostset').hidden=true}return}
+  if(!S){prev=null;show(T?'lobby':'menu');$('cont').hidden=!store.get('kadi-solo');if(T){$('lc').textContent=code;$('lm').textContent=rmode==='online'?'Online room':'Wi-Fi room';$('lt').textContent='Looking for the room…';$('seats').innerHTML='';$('start').hidden=$('hostset').hidden=true}return}
   if(S.phase==='lobby'){
     prev=null;show('lobby');$('over').hidden=true;$('lc').textContent=code;
-    $('lt').textContent=LAN?'Friends on this Wi-Fi open the same address, tap Join room and type this code.':'Friends open this same page, tap Join room and type this code. Use Share to invite them to the page first.';
+    $('lm').textContent=rmode==='online'?'Online room':'Wi-Fi room';
+    $('lt').textContent=rmode==='online'?'Friends anywhere open Niko Kadi, tap Online, type this code and tap Join room.':'Friends on this Wi-Fi open Niko Kadi and tap Join next to this room under Rooms nearby. They can also type the code.';
     $('seats').innerHTML=S.players.map((p,i)=>`<li>${face(i)}${esc(p.n)}${p.p===me?' (you)':''}</li>`).join('')+botSeats(S.bots|0,S.players.map(p=>p.n)).map((p,i)=>`<li>${face(S.players.length+i)}${p.n}, computer</li>`).join('');
     $('hostset').hidden=!host;$('start').hidden=false;$('start').disabled=!host||S.players.length+S.bots<2;
     $('start').textContent=host?'Start the game':'Waiting for the room’s opener to start';
@@ -642,11 +758,13 @@ $('snd').onclick=()=>{opt.mute=!opt.mute;menu();sndBtn()};sndBtn();
 addEventListener('keydown',e=>{if(e.key==='Escape')$('rules').hidden=$('suit').hidden=true});
 function chips(id,ns,v,fn){$(id).innerHTML=ns.map(n=>`<button data-n="${n}" aria-pressed="${n===v}">${n}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('[data-n]');if(b)fn(+b.dataset.n)}}
 function menu(){
+  [...$('mode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===(opt.mode||'wifi')));
+  $('op').textContent=opt.mode==='online'?'Play friends anywhere over the internet. Open a room and send them the 4-letter code, or type the code they sent you.':'Open a room, or join one a friend opened on the same Wi-Fi or hotspot. Up to 6 people.';
+  $('near').hidden=opt.mode==='online';rooms();
   chips('cb',[1,2,3,4,5],opt.bots,n=>{opt.bots=n;menu()});chips('cd',[3,4,5,6,7],opt.deal,n=>{opt.deal=n;menu()});
   store.set('kadi-opt',{...opt,name:$('nm').value,stack:$('stk').checked});
 }
 $('nm').value=opt.name||'';$('stk').checked=!!opt.stack;$('nm').oninput=$('stk').onchange=menu;menu();
-if(LAN){$('oh').textContent='Play on this Wi-Fi';$('op').textContent='Open a room, then give the 4-letter code to friends on the same Wi-Fi. Up to 6 people.'}
 addEventListener('resize',()=>{if(S)draw()});
 draw();
 }

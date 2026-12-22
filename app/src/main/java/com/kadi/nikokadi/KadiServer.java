@@ -46,6 +46,11 @@ final class KadiServer {
     private final Map<String, LinkedHashMap<String, Peer>> rooms = new HashMap<>();
     private final ExecutorService pool = Executors.newFixedThreadPool(16);
     private ServerSocket socket;
+    private volatile LanBeacon beacon;
+
+    void setBeacon(LanBeacon b) {
+        beacon = b;
+    }
 
     KadiServer(AssetManager assets) throws IOException {
         this.assets = assets;
@@ -129,11 +134,15 @@ final class KadiServer {
                 byte[] img;
                 if (p.equals("/")) {
                     reply(out, 200, page, "text/html; charset=utf-8");
+                } else if (p.equals("/lan")) {
+                    reply(out, 200, lan().getBytes(StandardCharsets.UTF_8), "application/json");
                 } else if (p.matches("/cards/[A-Za-z0-9]{2,4}\\.png") && (img = card(p.substring(1))) != null) {
                     reply(out, 200, img, "image/png");
                 } else {
                     reply(out, 404, "Not found".getBytes(StandardCharsets.UTF_8), "text/plain");
                 }
+            } else if (method.equals("OPTIONS")) {
+                reply(out, 204, new byte[0], "text/plain");
             } else if (method.equals("POST")) {
                 byte[] answer;
                 try {
@@ -156,10 +165,14 @@ final class KadiServer {
     }
 
     private static void reply(OutputStream out, int code, byte[] body, String kind) throws IOException {
-        String head = "HTTP/1.0 " + code + " " + (code == 200 ? "OK" : "Error") + "\r\n"
+        String head = "HTTP/1.0 " + code + " " + (code < 300 ? "OK" : "Error") + "\r\n"
                 + "Content-Type: " + kind + "\r\n"
                 + "Content-Length: " + body.length + "\r\n"
                 + "Cache-Control: no-store\r\n"
+                // the app on another phone joins rooms here, from its own page
+                + "Access-Control-Allow-Origin: *\r\n"
+                + "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
+                + "Access-Control-Allow-Headers: Content-Type\r\n"
                 + "Connection: close\r\n\r\n";
         out.write(head.getBytes(StandardCharsets.ISO_8859_1));
         out.write(body);
@@ -220,6 +233,57 @@ final class KadiServer {
             } catch (JSONException e) {
                 throw new IllegalArgumentException(e);
             }
+        }
+    }
+
+    // ---------- rooms for the Wi-Fi beacon ----------
+
+    /** This phone's open rooms: code, who opened it, how many are in, and whether a game is on. */
+    JSONArray myRooms() {
+        JSONArray out = new JSONArray();
+        double now = System.currentTimeMillis() / 1000.0;
+        synchronized (rooms) {
+            for (Map.Entry<String, LinkedHashMap<String, Peer>> r : rooms.entrySet()) {
+                String host = "", phase = "lobby";
+                int people = 0;
+                for (Peer p : r.getValue().values()) {
+                    if (now - p.seen > PEER_TIMEOUT_S || p.presence == null) continue;
+                    String n = p.presence.optString("n", "");
+                    if (n.isEmpty()) continue;
+                    if (people++ == 0) host = n.length() > 12 ? n.substring(0, 12) : n;
+                    JSONObject g = p.presence.optJSONObject("g");
+                    if (g != null && "play".equals(g.optString("phase"))) phase = "play";
+                    else if (g != null && "over".equals(g.optString("phase"))) phase = "play";
+                }
+                if (people == 0) continue;
+                try {
+                    out.put(new JSONObject().put("code", r.getKey()).put("host", host)
+                            .put("people", people).put("phase", phase));
+                } catch (JSONException ignored) {
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Rooms on this phone (ip "") and on phones nearby. */
+    private String lan() {
+        JSONArray all = myRooms();
+        for (int i = 0; i < all.length(); i++) {
+            try {
+                all.getJSONObject(i).put("ip", "").put("port", socket.getLocalPort());
+            } catch (JSONException ignored) {
+            }
+        }
+        LanBeacon b = beacon;
+        if (b != null) {
+            JSONArray more = b.nearby();
+            for (int i = 0; i < more.length(); i++) all.put(more.opt(i));
+        }
+        try {
+            return new JSONObject().put("rooms", all).toString();
+        } catch (JSONException e) {
+            return "{\"rooms\":[]}";
         }
     }
 

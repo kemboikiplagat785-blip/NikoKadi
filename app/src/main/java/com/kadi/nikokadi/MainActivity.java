@@ -31,6 +31,7 @@ public class MainActivity extends Activity {
     private static final int SUN = 0xFFF6DC95, PAPER = 0xFFFBF6EA, INK = 0xFF0B1422;
 
     private KadiServer server;
+    private LanBeacon beacon;
     private WebView web;
     private TextView bar;
     private int port;
@@ -88,6 +89,9 @@ public class MainActivity extends Activity {
         try {
             server = new KadiServer(getAssets());
             port = server.start();
+            beacon = new LanBeacon(this, port, server::myRooms);
+            server.setBeacon(beacon);
+            beacon.start();
         } catch (Exception e) {
             bar.setText("Couldn't start the game server: " + e.getMessage());
             return;
@@ -123,6 +127,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         ui.removeCallbacks(refresh);
         if (web != null) web.destroy();
+        if (beacon != null) beacon.stop();
         if (server != null) server.stop();
         super.onDestroy();
     }
@@ -133,13 +138,13 @@ public class MainActivity extends Activity {
         if (ip == null) {
             joinUrl = null;
             bar.setTypeface(null, Typeface.NORMAL);
-            bar.setText("Playing the computer works anywhere. To play friends, join Wi-Fi or turn on your hotspot.");
+            bar.setText("Playing the computer or online works anywhere. For Wi-Fi rooms, join Wi-Fi or turn on your hotspot.");
             return;
         }
         joinUrl = "http://" + ip + ":" + port;
         bar.setTypeface(null, Typeface.BOLD);
         bar.setText(android.text.Html.fromHtml(
-                "Friends on this Wi-Fi open <font color='#F6DC95'>" + joinUrl + "</font> · tap to share",
+                "No app? Friends on this Wi-Fi can open <font color='#F6DC95'>" + joinUrl + "</font> · tap to share",
                 android.text.Html.FROM_HTML_MODE_LEGACY));
     }
 
