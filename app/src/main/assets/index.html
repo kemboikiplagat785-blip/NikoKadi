@@ -103,7 +103,7 @@ input[type=text]:focus{outline:none;border-color:var(--gold);background:#ffffff1
       <div id="near"><span class="lab">Rooms nearby</span><ul id="rooms" aria-live="polite"></ul></div>
       <div><label for="code">Have a code?</label><div class="row"><input type="text" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"><button id="join">Join room</button></div></div>
       <p id="oerr" role="status"></p>
-      <button class="dim" id="how">How to play</button>
+      <div class="row"><button class="dim" id="how">How to play</button><button class="dim" id="lead">Leaderboard</button></div>
     </section>
   </div>
   <div class="set" id="lobby" hidden>
@@ -197,6 +197,17 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:70
 .tot{width:100%;border-collapse:collapse;font-size:14px}.tot th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:right;padding:4px 6px;font-weight:600}
 .tot th:first-child,.tot td:first-child{text-align:left}.tot td{padding:6px;text-align:right;border-top:1px solid #ffffff14}.tot tr.w td{color:var(--gold2);font-weight:700}
 .crown{color:var(--gold);margin-right:6px}
+#board{z-index:7}
+.lb,.lr{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lb li,.lr li{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff14}
+.lb li>div,.lr li>div{flex:1;line-height:1.25}.lb b,.lr b{font-weight:700}.lb small,.lr small{display:block;color:var(--muted);font-size:12px}
+.lb em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-left:4px}
+.lb strong,.lr strong{font:700 22px/1 var(--serif);color:var(--gold2);text-align:right}.lb strong small{font:600 10px/1.4 system-ui,sans-serif;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.lb li.you{border-color:var(--gold);background:#e6b84f14}
+.rk{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;font:700 14px/1 var(--serif);color:var(--muted);border:1px solid #ffffff26}
+.rk.m0{background:linear-gradient(#f8e2a2,#d6a136);color:var(--ink);border:0}.rk.m1{background:linear-gradient(#eef1f5,#aab3bf);color:var(--ink);border:0}.rk.m2{background:linear-gradient(#e7b48a,#a8673a);color:var(--ink);border:0}
+.bempty{margin:0;padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.bnote{margin:0;font-size:12px;color:var(--muted)}
 .vals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vals span{background:#ffffff0d;border:1px solid #ffffff14;border-radius:10px;padding:6px;text-align:center;font-size:13px}.vals b{display:block;font:700 18px/1.2 var(--serif);color:var(--gold2)}
 </style>
 <main id="game" hidden>
@@ -209,7 +220,14 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:70
 <div id="fx" aria-hidden="true"></div>
 <div id="shout" aria-live="polite"></div>
 <div class="sheet" id="suit" hidden><div><h2>Change the game to</h2><div class="suits" id="sb"></div><button id="sx">Cancel</button></div></div>
-<div class="sheet" id="over" hidden><div><h2 id="ot"></h2><div id="os"></div><button class="go" id="again">Play again</button><button id="oq">Leave</button></div></div>
+<div class="sheet" id="over" hidden><div><h2 id="ot"></h2><div id="os"></div><button class="go" id="again">Play again</button><div class="row"><button id="olead">Leaderboard</button><button id="oq">Leave</button></div></div></div>
+<div class="sheet" id="board" hidden><div>
+  <h2>Leaderboard</h2>
+  <div class="chips" id="btabs"><button data-v="all" aria-pressed="true">All time</button><button data-v="recent" aria-pressed="false">Recent games</button></div>
+  <div id="bl"></div>
+  <p class="bnote">Games finished on this phone. Ranked by points, then wins.</p>
+  <div class="row"><button class="dim" id="bclr">Clear</button><button class="go" id="bx">Close</button></div>
+</div></div>
 <div class="sheet" id="rules" hidden><div>
   <h2>How to play</h2>
   <p>On your turn, match the top card by shape or number. If you can't, pick a card and your turn ends. You can put down several cards of the same number together; the last one you tap goes on top.</p>
@@ -731,6 +749,7 @@ function draw(){
   say2(p,mine,cur);
   if(S.shout&&S.shout.i>shoutI){shoutI=S.shout.i;sfx('shout');$('shout').innerHTML=`<div>Niko Kadi!<small>${esc(S.shout.who)}</small></div>`;setTimeout(()=>$('shout').innerHTML='',1750)}
   const ov=S.phase==='over';
+  if(ov)record();
   if(ov){$('ot').textContent=S.win===m?'You win!':S.players[S.win]?.n+' wins';
     $('again').disabled=!host;$('again').textContent=host?'Play again':'Waiting for the next deal'}
   // let the last card land before the result shows
@@ -741,6 +760,42 @@ function draw(){
 }
 /* the count: each other player's cards are added up, one by one, and the winner takes the lot */
 let countT=[];
+/* the leaderboard: every finished game on this phone, kept in local storage */
+const board=()=>{const b=store.get('kadi-board');return b&&typeof b==='object'&&b.p?b:{p:{},recent:[],seen:[]}};
+function record(){
+  if(!S.id||!(S.win>=0))return;
+  const b=board();if(b.seen.includes(S.id))return;
+  b.seen=[S.id,...b.seen].slice(0,80);
+  S.players.forEach((q,i)=>{const cpu=q.b===1,k=(cpu?'cpu:':'')+String(q.n).toLowerCase().slice(0,12);
+    const e=b.p[k]||(b.p[k]={n:String(q.n).slice(0,12),cpu,g:0,w:0,pts:0,best:0});
+    e.n=String(q.n).slice(0,12);e.g++;e.last=Date.now();
+    if(i===S.win){e.w++;e.pts+=S.round|0;e.best=Math.max(e.best,S.round|0)}});
+  const wn=S.players[S.win];
+  b.recent=[{t:Date.now(),w:String(wn?.n||'').slice(0,12),cpu:wn?.b===1,r:S.round|0,n:S.players.length,room:T?code:''},...b.recent].slice(0,25);
+  store.set('kadi-board',b);
+}
+let btab='all',clrT=0;
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+function showBoard(){
+  const b=board(),me=myName().toLowerCase();
+  [...$('btabs').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===btab));
+  if(btab==='all'){
+    const rows=Object.values(b.p).sort((a,c)=>c.pts-a.pts||c.w-a.w||a.g-c.g);
+    $('bl').innerHTML=rows.length?'<ol class="lb">'+rows.map((e,k)=>{const pct=e.g?Math.round(e.w*100/e.g):0,you=!e.cpu&&e.n.toLowerCase()===me;
+      return `<li class="${you?'you':''}"><span class="rk ${k<3?'m'+k:''}">${k+1}</span><div><b>${esc(e.n)}${you?' <em>you</em>':''}${e.cpu?' <em>computer</em>':''}</b><small>${e.g} ${e.g===1?'game':'games'} · ${e.w} ${e.w===1?'win':'wins'} (${pct}%) · best ${e.best}</small></div><strong>${e.pts}<small>pts</small></strong></li>`}).join('')+'</ol>'
+      :'<p class="bempty">No finished games yet. Finish a game and it shows up here.</p>';
+  }else{
+    $('bl').innerHTML=b.recent.length?'<ul class="lr">'+b.recent.map(r=>`<li><div><b>${esc(r.w)}</b> won${r.cpu?' (computer)':''}<small>${r.n} players${r.room?' · room '+esc(r.room):''} · ${ago(r.t)}</small></div><strong>+${r.r}</strong></li>`).join('')+'</ul>'
+      :'<p class="bempty">No finished games yet.</p>';
+  }
+  $('bclr').textContent='Clear';clearTimeout(clrT);
+  $('board').hidden=false;
+}
+$('lead').onclick=$('olead').onclick=()=>{btab='all';showBoard()};
+$('btabs').onclick=e=>{const x=e.target.closest('[data-v]');if(x){btab=x.dataset.v;showBoard()}};
+$('bx').onclick=()=>$('board').hidden=true;
+$('bclr').onclick=()=>{if($('bclr').textContent==='Clear'){$('bclr').textContent='Tap again to clear';clrT=setTimeout(()=>$('bclr').textContent='Clear',3000);return}
+  store.set('kadi-board',null);showBoard()};
 function count(){
   countT.forEach(clearTimeout);countT=[];
   const w=S.win,me=seatOf(),rows=S.players.map((q,i)=>({q,i,pts:handPts(q.h)})).filter(r=>r.i!==w),total=rows.reduce((t,r)=>t+r.pts,0);
@@ -796,7 +851,7 @@ $('quit').onclick=$('oq').onclick=$('lv').onclick=leave;
 $('how').onclick=$('how2').onclick=()=>$('rules').hidden=false;
 $('rx').onclick=()=>$('rules').hidden=true;
 $('snd').onclick=()=>{opt.mute=!opt.mute;menu();sndBtn()};sndBtn();
-addEventListener('keydown',e=>{if(e.key==='Escape')$('rules').hidden=$('suit').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('rules').hidden=$('suit').hidden=$('board').hidden=true});
 function chips(id,ns,v,fn){$(id).innerHTML=ns.map(n=>`<button data-n="${n}" aria-pressed="${n===v}">${n}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('[data-n]');if(b)fn(+b.dataset.n)}}
 function menu(){
   [...$('mode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===(opt.mode||'wifi')));
