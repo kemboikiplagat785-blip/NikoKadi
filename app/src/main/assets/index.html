@@ -179,6 +179,25 @@ input[type=text]:focus{outline:none;border-color:var(--gold);background:#ffffff1
 .suits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.suits button{background:var(--ivory);color:var(--ink);border:2px solid transparent;padding:10px 2px;font-size:13px}.suits button:hover{border-color:var(--gold)}.suits .r{color:var(--red)}.suits svg{width:38px;margin:0 auto 4px}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:700 18px/1.3 var(--serif);color:var(--gold2)}dd{margin:0;color:#dde3dc}
 #rules p{margin:0;color:#dde3dc}
+/* whose turn */
+.pl{transition:opacity .25s,scale .25s}
+#game .pl:not(.on){opacity:.62}
+.pl.on{scale:1.14;z-index:2}
+.pl.on strong{display:inline-block;max-width:100%;background:var(--gold);color:var(--ink);border-radius:99px;padding:0 7px;text-shadow:none;margin-top:2px}
+.pl.tm.on strong{margin-top:10px}
+#ptr{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:2;pointer-events:none;transition:left .45s cubic-bezier(.3,.7,.3,1),top .45s cubic-bezier(.3,.7,.3,1),rotate .45s}
+#ptr svg{width:100%;height:100%;filter:drop-shadow(0 2px 3px #000a);animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+#yt{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;opacity:0;font:700 clamp(26px,8vw,40px)/1 var(--serif);color:var(--ink);background:var(--ivory);border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:-7px;border-radius:14px;padding:14px 24px;white-space:nowrap;box-shadow:0 16px 40px #000c}
+#yt.go{animation:yt 1.5s ease both}
+@keyframes yt{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}22%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+#hand{position:relative;transition:background .3s}
+#hand.myturn{background:linear-gradient(#c9a45c26,#c9a45c00 70%);box-shadow:inset 0 1px 0 #c9a45c99}
+#hand.myturn::before{content:"Your turn";position:absolute;top:3px;left:50%;transform:translateX(-50%);font:700 10px/1 system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+#hand.wait .card{filter:brightness(.6) saturate(.6)}
+#hand.wait::before{content:"Waiting for your turn";position:absolute;top:3px;left:50%;transform:translateX(-50%);font:600 10px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+#jina{transition:background .3s,border-color .3s}
+#jina.mine{border-color:var(--gold);background:#2a2415f2}
 /* landscape phones: the table on the left at full height, everything else in a column on the right */
 @media (orientation:landscape) and (max-height:560px){
   #game{min-height:0;grid-template-columns:minmax(0,1.45fr) minmax(250px,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"mid top" "mid jina" "mid hand" "mid acts"}
@@ -228,7 +247,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}dt{font:70
 </style>
 <main id="game" hidden>
   <div class="top"><h1 id="gt">Niko Kadi</h1><button class="dim ic" id="snd" aria-label="Sound" aria-pressed="true"></button><button class="dim" id="how2">Rules</button><button class="dim" id="quit">Leave</button></div>
-  <div id="mid"><div class="tbl"></div><div id="opp"></div><div class="ctr"><div class="duo"><div class="st" id="deck"></div><div class="st" id="pile"></div></div><div id="info"></div></div><div class="pl" id="me"></div></div>
+  <div id="mid"><div class="tbl"></div><div id="opp"></div><div class="ctr"><div class="duo"><div class="st" id="deck"></div><div class="st" id="pile"></div></div><div id="info"></div></div><div class="pl" id="me"></div><div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 12h-5v6H9v-6H4z" fill="#c9a45c" stroke="#15120d" stroke-width="1.2" stroke-linejoin="round"/></svg></div><div id="yt" aria-live="assertive"></div></div>
   <div id="jina" role="status"></div>
   <div id="hand"></div>
   <div class="acts"><button id="pick">Pick a card</button><button id="say" aria-pressed="false">Niko Kadi!</button><button class="go" id="play">Play</button></div>
@@ -481,7 +500,7 @@ function dealAnim(){
 }
 function animate(before){
   const m=seatOf(),cur={id:S.id,ver:S.ver,pile:S.pile.length,counts:S.players.map(p=>p.h.length),turn:S.turn,hand:[...(S.players[m]?.h||[])],late:S.late|0,phase:S.phase},P=prev;prev=cur;
-  if(!P||P.id!==cur.id){if(S.phase==='play'&&!S.ver)dealAnim();return}
+  if(!P||P.id!==cur.id){if(S.phase==='play'&&!S.ver){dealAnim();if(S.turn===m&&S.players[m])yourTurn(1900)}return}
   if(P.ver===cur.ver&&P.pile===cur.pile&&P.counts.join()===cur.counts.join())return;
   const actor=P.turn,played=cur.pile-P.pile,dk=$('deck').querySelector('.card');let t=0;
   if(cur.late>P.late)sfx('buzz');
@@ -497,13 +516,13 @@ function animate(before){
       else for(let k=0;k<g;k++)fly(from,seatBox(i),null,t+k*140,{snd:'slide'});
     })}
   if(cur.phase==='over'&&P.phase!=='over')sfx(S.win===m?'win':'lose',t+350);
-  else if(cur.phase==='play'&&cur.turn===m&&S.players[m]&&cur.ver!==P.ver)sfx('turn',t+300);
+  else if(cur.phase==='play'&&cur.turn===m&&S.players[m]&&cur.ver!==P.ver)yourTurn(t+300);
 }
 function clock(){
   if(!S||S.phase!=='play'||$('game').hidden)return;
   const left=Math.max(0,tStart+TURN-now()),sec=Math.ceil(left/1000),el=document.querySelector('.pl.tm');
   if(el){el.style.setProperty('--p',left/TURN);el.classList.toggle('hurry',sec<=10);const tx=el.querySelector('.tmr');if(tx&&tx.textContent!=String(sec))tx.textContent=sec}
-  if(S.turn===seatOf()&&!S.players[S.turn]?.b&&sec<=5&&sec>0&&sec!==lastTick){lastTick=sec;sfx('tick')}
+  if(S.turn===seatOf()&&!S.players[S.turn]?.b&&sec<=5&&sec>0&&sec!==lastTick){lastTick=sec;sfx('tick');buzz(35)}
 }
 setInterval(clock,100);
 // a game against the computer waits while the app is out of sight
@@ -772,7 +791,7 @@ function draw(){
   if(!ov){clearTimeout(overT);overT=0;$('over').hidden=true}
   else if($('over').hidden&&!overT)overT=setTimeout(()=>{overT=0;if(S?.phase==='over'){count();$('over').hidden=false}},1300);
   if(!mine)$('suit').hidden=true;
-  animate(before);clock();
+  animate(before);clock();pointer();
 }
 /* the count: each other player's cards are added up, one by one, and the winner takes the lot */
 let countT=[];
@@ -837,14 +856,31 @@ function say2(p,mine,cur){
     else if(S.pen)hint='Play an A or pick '+S.pen+'.';
     else hint='Your turn. Tap cards, then Play.';
   }else if(S.phase==='play')hint=cur.n+' is playing…';
-  $('jina').innerHTML=`<div>${esc(S.msg)}</div><small>${esc(hint)}</small>`;
+  $('jina').innerHTML=`<div>${esc(S.msg)}</div><small>${esc(hint)}</small>`;$('jina').classList.toggle('mine',!!mine);
   $('play').disabled=!mine||!seq;$('play').textContent=sel.length>1?'Play '+sel.length:'Play';
   $('pick').disabled=!mine;$('pick').textContent='Pick '+(S.pen||'a card');
   $('say').disabled=!p||S.phase!=='play';$('say').setAttribute('aria-pressed',!!p?.said);
 }
 const LAND=()=>matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
 const RO='4567 9T8Q23*AKJ';
+/* turn cues: a pointer to whoever is playing, and a banner and a buzz when it's you */
+const buzz=ms=>{try{if(window.KadiNative)KadiNative.vibrate(ms);else navigator.vibrate?.(ms)}catch{}};
+let ytT=0;
+function yourTurn(delay){
+  sfx('turn',delay);clearTimeout(ytT);
+  ytT=setTimeout(()=>{if(!S||S.phase!=='play'||S.turn!==seatOf())return;buzz(180);const b=$('yt');b.textContent='Your turn';b.classList.remove('go');void b.offsetWidth;b.classList.add('go')},delay);
+}
+function pointer(){
+  const ptr=$('ptr');if(!S||S.phase!=='play'){ptr.hidden=true;return}
+  const m=seatOf(),el=S.turn===m?$('me').querySelector('.av'):document.querySelector(`#opp [data-i="${S.turn}"] .av`);
+  if(!el){ptr.hidden=true;return}
+  const mr=$('mid').getBoundingClientRect(),r=el.getBoundingClientRect();
+  const sx=r.left+r.width/2-mr.left,sy=r.top+r.height/2-mr.top,cx=mr.width/2,cy=mr.height*.47,dx=cx-sx,dy=cy-sy,len=Math.hypot(dx,dy)||1,gap=r.width/2+22;
+  ptr.hidden=false;ptr.style.left=(sx+dx/len*gap)+'px';ptr.style.top=(sy+dy/len*gap)+'px';
+  ptr.style.rotate=(Math.atan2(-dy,-dx)*180/Math.PI+90)+'deg';
+}
 function hand(p,mine){
+  $('hand').classList.toggle('myturn',!!mine);$('hand').classList.toggle('wait',!!p&&!mine&&S.phase==='play');
   if(!p){$('hand').innerHTML=handWas='';return}
   const h=[...p.h].sort((a,b)=>RO.indexOf(a[0])-RO.indexOf(b[0])||SUITS.indexOf(a[1])-SUITS.indexOf(b[1]));
   const W=Math.min($('hand').clientWidth-24,960),w=LAND()?Math.min(76,Math.max(44,innerHeight*.17)):Math.min(80,Math.max(56,innerWidth*.165)),fit=Math.max(1,Math.floor((W-w)/30)+1),rows=Math.ceil(h.length/fit)||1,per=Math.ceil(h.length/rows);

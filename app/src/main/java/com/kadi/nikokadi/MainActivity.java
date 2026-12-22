@@ -18,7 +18,10 @@ import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -76,6 +79,15 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         s.setMediaPlaybackRequiresUserGesture(false); // card sounds
+        web.addJavascriptInterface(new Object() {
+            /** A short buzz when it's your turn. */
+            @JavascriptInterface
+            public void vibrate(int ms) {
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator()) return;
+                v.vibrate(VibrationEffect.createOneShot(Math.max(10, Math.min(ms, 600)), VibrationEffect.DEFAULT_AMPLITUDE));
+            }
+        }, "KadiNative");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
