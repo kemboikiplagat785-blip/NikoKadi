@@ -1,0 +1,1 @@
+{"name":"nikokadi-relay","version":"1.0.0","private":true,"main":"app.js","scripts":{"start":"node app.js"},"engines":{"node":">=16"}}

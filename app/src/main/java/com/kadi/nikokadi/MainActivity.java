@@ -6,6 +6,7 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -41,6 +42,8 @@ public class MainActivity extends Activity {
 
     private KadiServer server;
     private LanBeacon beacon;
+    /** Keeps Wi-Fi out of power saving while the game is open, so moves are not held back (as BSAT does). */
+    private WifiManager.WifiLock wifiLock;
     private WebView web;
     private TextView bar;
     private int port;
@@ -198,12 +201,27 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         ui.post(refresh);
+        try {
+            if (wifiLock == null) {
+                WifiManager wifi = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                if (wifi != null) {
+                    wifiLock = wifi.createWifiLock(Build.VERSION.SDK_INT >= 29
+                            ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                            : WifiManager.WIFI_MODE_FULL_HIGH_PERF, "nikokadi");
+                    wifiLock.setReferenceCounted(false);
+                }
+            }
+            if (wifiLock != null) wifiLock.acquire();
+        } catch (RuntimeException ignored) {
+            // no Wi-Fi lock: the game still works, a little slower on some phones
+        }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         ui.removeCallbacks(refresh);
+        if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
     }
 
     @Override

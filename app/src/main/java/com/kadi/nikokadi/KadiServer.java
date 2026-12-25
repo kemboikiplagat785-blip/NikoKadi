@@ -29,22 +29,29 @@ import java.util.concurrent.Executors;
  * The Wi-Fi game server, ported from kadi_lan.py.
  * GET /      serves the game page.
  * POST /sync relays each player's presence to everyone in the same 4-letter room.
+ *            With "wait": the room version the caller already has, the answer is held
+ *            (up to 2.5 s) until something in the room changes, so moves arrive at once.
  */
 final class KadiServer {
     private static final int[] PORTS = {8000, 8001, 8080, 8765, 0};
     private static final double PEER_TIMEOUT_S = 6;
     private static final int MAX_ROOMS = 50, MAX_PEERS = 12, MAX_BODY = 16000;
+    private static final long WAIT_MS = 2500;
 
     private static final class Peer {
         double seen;
         JSONObject presence;
+        String last = "";
     }
 
     private final byte[] page;
     private final AssetManager assets;
     private final Map<String, byte[]> cards = new HashMap<>();
     private final Map<String, LinkedHashMap<String, Peer>> rooms = new HashMap<>();
-    private final ExecutorService pool = Executors.newFixedThreadPool(16);
+    /** Bumped whenever anything in a room changes; waiting requests wake on it. */
+    private final Map<String, Long> versions = new HashMap<>();
+    // a waiting request holds a thread, and each player may have one waiting and one sending
+    private final ExecutorService pool = Executors.newFixedThreadPool(64);
     private ServerSocket socket;
     private volatile LanBeacon beacon;
 
@@ -135,7 +142,10 @@ final class KadiServer {
                 if (p.equals("/")) {
                     reply(out, 200, page, "text/html; charset=utf-8");
                 } else if (p.equals("/lan")) {
-                    reply(out, 200, lan().getBytes(StandardCharsets.UTF_8), "application/json");
+                    // /lan?code=ABCD also asks the phones nearby for that room
+                    String q = path.contains("?") ? path.substring(path.indexOf('?') + 1) : "";
+                    String code = q.matches("code=[A-Z]{4}") ? q.substring(5) : null;
+                    reply(out, 200, lan(code).getBytes(StandardCharsets.UTF_8), "application/json");
                 } else if (p.matches("/cards/[A-Za-z0-9]{2,4}\\.png") && (img = card(p.substring(1))) != null) {
                     reply(out, 200, img, "image/png");
                 } else {
@@ -194,14 +204,17 @@ final class KadiServer {
         double now = System.currentTimeMillis() / 1000.0;
 
         synchronized (rooms) {
-            for (Iterator<LinkedHashMap<String, Peer>> r = rooms.values().iterator(); r.hasNext(); ) {
-                LinkedHashMap<String, Peer> peers = r.next();
-                peers.values().removeIf(p -> now - p.seen > PEER_TIMEOUT_S);
-                if (peers.isEmpty()) r.remove();
+            for (Iterator<Map.Entry<String, LinkedHashMap<String, Peer>>> r = rooms.entrySet().iterator(); r.hasNext(); ) {
+                Map.Entry<String, LinkedHashMap<String, Peer>> e = r.next();
+                if (e.getValue().values().removeIf(p -> now - p.seen > PEER_TIMEOUT_S)) bump(e.getKey());
+                if (e.getValue().isEmpty()) {
+                    r.remove();
+                    versions.remove(e.getKey());
+                }
             }
             if (msg.optBoolean("leave", false)) {
                 LinkedHashMap<String, Peer> peers = rooms.get(room);
-                if (peers != null) peers.remove(me);
+                if (peers != null && peers.remove(me) != null) bump((String) room);
                 return "{\"peers\":[]}";
             }
             LinkedHashMap<String, Peer> peers = rooms.get(room);
@@ -220,6 +233,29 @@ final class KadiServer {
             }
             mine.seen = now;
             mine.presence = (JSONObject) presence;
+            String text = presence.toString();
+            if (!text.equals(mine.last)) {
+                mine.last = text;
+                bump((String) room);
+            }
+
+            // hold the answer until the room changes, if the caller already has this version
+            Object wait = msg.opt("wait");
+            if (wait instanceof Number) {
+                long until = System.currentTimeMillis() + WAIT_MS;
+                long left;
+                while (version((String) room) == ((Number) wait).longValue()
+                        && (left = until - System.currentTimeMillis()) > 0) {
+                    try {
+                        rooms.wait(left);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                }
+                peers = rooms.get(room);
+                if (peers == null) return "{\"peers\":[]}";
+            }
 
             try {
                 JSONArray list = new JSONArray();
@@ -229,11 +265,22 @@ final class KadiServer {
                             .put("sameTab", e.getKey().equals(me))
                             .put("presence", e.getValue().presence));
                 }
-                return new JSONObject().put("peers", list).toString();
+                return new JSONObject().put("peers", list).put("ver", version((String) room)).toString();
             } catch (JSONException e) {
                 throw new IllegalArgumentException(e);
             }
         }
+    }
+
+    /** Call holding the rooms lock. */
+    private void bump(String room) {
+        versions.merge(room, 1L, Long::sum);
+        rooms.notifyAll();
+    }
+
+    private long version(String room) {
+        Long v = versions.get(room);
+        return v == null ? 0 : v;
     }
 
     // ---------- rooms for the Wi-Fi beacon ----------
@@ -266,8 +313,20 @@ final class KadiServer {
         return out;
     }
 
-    /** Rooms on this phone (ip "") and on phones nearby. */
-    private String lan() {
+    /** Rooms on this phone (ip "") and on phones nearby; with a code, waits up to 1.5 s for that room. */
+    private String lan(String code) {
+        LanBeacon b0 = beacon;
+        if (code != null && b0 != null && !lan(null).contains("\"code\":\"" + code + "\"")) {
+            for (int i = 0; i < 6; i++) {
+                if (i % 2 == 0) b0.ask(code);
+                try {
+                    Thread.sleep(250);
+                } catch (InterruptedException e) {
+                    break;
+                }
+                if (lan(null).contains("\"code\":\"" + code + "\"")) break;
+            }
+        }
         JSONArray all = myRooms();
         for (int i = 0; i < all.length(); i++) {
             try {
@@ -281,7 +340,9 @@ final class KadiServer {
             for (int i = 0; i < more.length(); i++) all.put(more.opt(i));
         }
         try {
-            return new JSONObject().put("rooms", all).toString();
+            JSONObject o = new JSONObject().put("rooms", all);
+            if (b != null) o.put("net", b.status());
+            return o.toString();
         } catch (JSONException e) {
             return "{\"rooms\":[]}";
         }

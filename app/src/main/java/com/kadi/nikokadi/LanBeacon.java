@@ -16,6 +16,7 @@ import java.net.NetworkInterface;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -26,10 +27,21 @@ import java.util.function.Supplier;
  * Finds other phones running Niko Kadi on the same Wi-Fi or hotspot.
  * Every 1.5 s each phone broadcasts its open rooms on UDP port 47800 and listens for the others,
  * so friends can join without typing an IP address.
+ *
+ * Ideas from BSAT's LAN pairing:
+ * - a phone that hears another answers it directly as well, so a router that drops
+ *   broadcasts in one direction still lets both phones find each other;
+ * - typing a code asks the network "who has room ABCD?" and the phone with it answers at once;
+ * - only home-network addresses count, and mobile-data and VPN connections are never used;
+ * - when nothing is found, the app can say why (no Wi-Fi, a VPN on, or nobody heard).
  */
 final class LanBeacon {
     static final int PORT = 47800;
     private static final long GONE_MS = 5000;
+    /** Mobile data (carriers hand out private 10.x addresses there too) and VPN tunnels. */
+    private static final String[] NOT_LAN = {"rmnet", "ccmni", "pdp", "clat", "v4-", "seth", "dummy",
+            "ppp", "tun", "tap", "ipsec", "wg", "utun"};
+    private static final String[] VPN = {"tun", "tap", "ipsec", "wg", "ppp"};
 
     private static final class Phone {
         String ip;
@@ -42,6 +54,8 @@ final class LanBeacon {
     private final int serverPort;
     private final Supplier<JSONArray> myRooms;
     private final Map<String, Phone> phones = new HashMap<>();
+    private final Map<String, Long> answered = new HashMap<>();
+    private volatile long heard;
     private final WifiManager.MulticastLock lock;
     private DatagramSocket socket;
     private volatile boolean live;
@@ -110,13 +124,30 @@ final class LanBeacon {
             try {
                 DatagramPacket pk = new DatagramPacket(buf, buf.length);
                 socket.receive(pk);
+                InetAddress from = pk.getAddress();
+                if (!isPrivate(from)) continue;
                 JSONObject m = new JSONObject(new String(pk.getData(), 0, pk.getLength(), StandardCharsets.UTF_8));
                 if (!"nikokadi".equals(m.optString("app")) || id.equals(m.optString("id"))) continue;
+                heard = System.currentTimeMillis();
+                if ("q".equals(m.optString("t"))) {
+                    // "who has room ABCD?": answer straight away, and straight to the asker
+                    String code = m.optString("code");
+                    JSONArray mine = myRooms.get();
+                    for (int i = 0; i < mine.length(); i++) {
+                        JSONObject r = mine.optJSONObject(i);
+                        if (r != null && code.equals(r.optString("code"))) {
+                            send(hello(true), from);
+                            break;
+                        }
+                    }
+                    continue;
+                }
+                if (m.optInt("r") != 1) answer(m.optString("id"), from);
                 int port = m.optInt("port");
                 JSONArray rooms = m.optJSONArray("rooms");
                 if (port <= 0 || port > 65535 || rooms == null || rooms.length() > 50) continue;
                 Phone p = new Phone();
-                p.ip = pk.getAddress().getHostAddress();
+                p.ip = from.getHostAddress();
                 p.port = port;
                 p.rooms = rooms;
                 p.seen = System.currentTimeMillis();
@@ -132,16 +163,8 @@ final class LanBeacon {
     private void shout() {
         while (live) {
             try {
-                byte[] msg = new JSONObject()
-                        .put("app", "nikokadi").put("v", 1).put("id", id)
-                        .put("port", serverPort).put("rooms", myRooms.get())
-                        .toString().getBytes(StandardCharsets.UTF_8);
-                for (InetAddress to : targets()) {
-                    try {
-                        socket.send(new DatagramPacket(msg, msg.length, to, PORT));
-                    } catch (Exception ignored) {
-                    }
-                }
+                byte[] msg = hello(false);
+                for (InetAddress to : targets()) send(msg, to);
             } catch (Exception ignored) {
             }
             try {
@@ -152,19 +175,104 @@ final class LanBeacon {
         }
     }
 
-    /** The broadcast address of every network this phone is on, hotspot included. */
+    /** Asks every phone nearby whether it has room [code]; the one that does answers at once. */
+    void ask(String code) {
+        if (!live) return;
+        try {
+            byte[] q = new JSONObject().put("app", "nikokadi").put("v", 1).put("t", "q")
+                    .put("id", id).put("code", code).toString().getBytes(StandardCharsets.UTF_8);
+            for (InetAddress to : targets()) send(q, to);
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** What the app can say when no room is found: on a home network or hotspot, a VPN on, anything heard. */
+    JSONObject status() {
+        JSONObject o = new JSONObject();
+        boolean lan = false, vpn = false;
+        try {
+            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                if (!ni.isUp() || ni.isLoopback()) continue;
+                String name = ni.getName().toLowerCase(Locale.ROOT);
+                boolean hasAddress = false;
+                for (InterfaceAddress a : ni.getInterfaceAddresses()) {
+                    hasAddress = true;
+                    if (lanName(name) && isPrivate(a.getAddress())) lan = true;
+                }
+                if (hasAddress && startsWithAny(name, VPN)) vpn = true;
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            o.put("lan", lan).put("vpn", vpn).put("on", live)
+                    .put("heard", heard > 0 && System.currentTimeMillis() - heard < 10000);
+        } catch (JSONException ignored) {
+        }
+        return o;
+    }
+
+    private byte[] hello(boolean reply) throws JSONException {
+        JSONObject m = new JSONObject()
+                .put("app", "nikokadi").put("v", 1).put("id", id)
+                .put("port", serverPort).put("rooms", myRooms.get());
+        if (reply) m.put("r", 1);
+        return m.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
+    /** Answers a phone we heard, directly, at most once a second per phone. */
+    private void answer(String phone, InetAddress to) {
+        long now = System.currentTimeMillis();
+        synchronized (answered) {
+            Long last = answered.get(phone);
+            if (last != null && now - last < 1000) return;
+            answered.put(phone, now);
+            if (answered.size() > 64) answered.values().removeIf(t -> now - t > GONE_MS);
+        }
+        try {
+            send(hello(true), to);
+        } catch (JSONException ignored) {
+        }
+    }
+
+    private void send(byte[] msg, InetAddress to) {
+        DatagramSocket s = socket;
+        if (s == null) return;
+        try {
+            s.send(new DatagramPacket(msg, msg.length, to, PORT));
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** The broadcast address of every Wi-Fi, hotspot or wired network this phone is on. */
     private static Set<InetAddress> targets() {
         Set<InetAddress> out = new LinkedHashSet<>();
         try {
             out.add(InetAddress.getByName("255.255.255.255"));
             for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
-                if (!ni.isUp() || ni.isLoopback() || ni.getName().startsWith("rmnet")) continue;
+                if (!ni.isUp() || ni.isLoopback() || !lanName(ni.getName().toLowerCase(Locale.ROOT))) continue;
                 for (InterfaceAddress a : ni.getInterfaceAddresses()) {
-                    if (a.getBroadcast() != null) out.add(a.getBroadcast());
+                    if (a.getBroadcast() != null && isPrivate(a.getAddress())) out.add(a.getBroadcast());
                 }
             }
         } catch (Exception ignored) {
         }
         return out;
+    }
+
+    private static boolean lanName(String name) {
+        return !startsWithAny(name, NOT_LAN);
+    }
+
+    private static boolean startsWithAny(String s, String[] prefixes) {
+        for (String p : prefixes) if (s.startsWith(p)) return true;
+        return false;
+    }
+
+    /** 10.x, 172.16-31.x and 192.168.x: phones on the same Wi-Fi or hotspot. */
+    private static boolean isPrivate(InetAddress a) {
+        byte[] b = a.getAddress();
+        if (b.length != 4) return false;
+        int x = b[0] & 255, y = b[1] & 255;
+        return x == 10 || (x == 172 && y >= 16 && y <= 31) || (x == 192 && y == 168);
     }
 }
