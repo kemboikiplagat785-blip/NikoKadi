@@ -10,8 +10,8 @@ android {
         applicationId = "com.kadi.nikokadi"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
     }
 
     splits {
@@ -26,6 +26,8 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // the key every published version has used: a different one could not update installed copies
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
